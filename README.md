@@ -51,6 +51,14 @@ The prototype is one HTML file. Use the left navigation to move between screens.
 | Success Metrics | Proposed KPIs, rollout phases and revenue streams | [view](docs/screenshots/08-success-metrics.png) |
 | Competitive Landscape | Feature comparison matrix and positioning | [view](docs/screenshots/09-competitive-landscape.png) |
 
+## Survey dashboard
+
+The research screen draws on an online form answered by people who identified as students, faculty or recruiters between 15 January and 16 February 2026. [survey-dashboard.html](survey-dashboard.html) shows every question as a chart, and clicking a bar filters all the other charts by that answer.
+
+![Survey dashboard](docs/screenshots/10-survey-dashboard.png)
+
+The answers are self-reported and were not verified, so the figures are directional. The dashboard's "About the data" tab lists what is and is not documented. It holds coded answers only: no names, contact details or timestamps.
+
 ## Proposed success metrics
 
 | Metric | Target | Why it matters |
@@ -90,8 +98,9 @@ The prototype compares Canvas with the Execution Hub against Canvas today, onlin
 .
 ├── README.md
 ├── index.html             Interactive prototype (single file)
+├── survey-dashboard.html  Interactive survey dashboard (single file)
 └── docs/
-    └── screenshots/       One image per screen and workspace step
+    └── screenshots/       One image per screen, plus the survey dashboard
 ```
 
 ## Run it locally
