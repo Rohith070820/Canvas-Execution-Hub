@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas by Instructure</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brand:#E66000;--brand-dark:#C55A00;--brand-light:#FFF0E6;
+  --blue:#0770A3;--blue-dark:#055F8A;--blue-light:#E8F2F8;
+  --green:#00AC18;--green-dark:#007A12;--green-light:#E6F9EA;
+  --red:#E0061F;--red-light:#FDEDEF;
+  --amber:#F59E0B;--amber-light:#FEF3C7;
+  --purple:#7C3AED;--purple-light:#EDE9FE;
+  --teal:#0D9488;--teal-light:#CCFBF1;
+  --sidebar:#2D3B45;--border:#C7CDD1;
+  --text:#2D3B45;--text2:#394B58;--text3:#6B7780;
+  --bg:#F5F5F5;--surface:#FFFFFF;
+  --shadow:0 1px 3px rgba(0,0,0,0.12);--shadow-md:0 2px 8px rgba(0,0,0,0.15);--shadow-lg:0 8px 24px rgba(0,0,0,0.18);
+  --r:4px;--r-md:6px;--r-lg:8px;
+  --font:'Lato','Helvetica Neue',Helvetica,Arial,sans-serif;
+  --nw:56px;--th:52px;--cw:212px;
+}
+html,body{height:100%;font-family:var(--font);font-size:14px;color:var(--text);background:var(--bg);overflow:hidden}
+
+/* ── GLOBAL NAV ── */
+#gnav{position:fixed;left:0;top:0;bottom:0;width:var(--nw);background:var(--sidebar);display:flex;flex-direction:column;align-items:center;z-index:200;box-shadow:2px 0 4px rgba(0,0,0,0.25)}
+.gnav-logo{width:56px;height:56px;background:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.gnav-logo svg{width:28px;height:28px;fill:white}
+.gnav-items{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0;width:100%}
+.gi{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;cursor:pointer;color:#BCC3C9;font-size:10px;gap:3px;border-left:3px solid transparent;transition:all .15s;text-decoration:none;position:relative}
+.gi:hover{color:white;background:rgba(255,255,255,0.08)}
+.gi.active{color:white;border-left-color:var(--brand);background:rgba(255,255,255,0.06)}
+.gi svg{width:20px;height:20px;fill:currentColor}
+.gi .nb{position:absolute;top:6px;right:5px;background:var(--red);color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.gi .nb.g{background:var(--green)}
+.gnav-spacer{flex:1}
+.gnav-avatar{width:34px;height:34px;border-radius:50%;background:#73818C;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:13px;cursor:pointer;margin:10px 0}
+
+/* ── TOPBAR ── */
+#topbar{position:fixed;left:var(--nw);right:0;top:0;height:var(--th);background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;z-index:190;box-shadow:var(--shadow)}
+.tb-crumb{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.tb-course{font-size:14px;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-sep{color:var(--border)}
+.tb-curr{font-size:14px;color:var(--text)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-search{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:5px 10px;width:200px}
+.tb-search input{border:none;background:transparent;font-family:var(--font);font-size:13px;width:100%;outline:none;color:var(--text)}
+.tb-search svg{width:15px;height:15px;fill:var(--text3);flex-shrink:0}
+.tb-btn{width:34px;height:34px;border-radius:var(--r);background:transparent;border:1px solid transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);transition:.15s;position:relative}
+.tb-btn:hover{background:var(--bg);border-color:var(--border)}
+.tb-btn svg{width:18px;height:18px;fill:currentColor}
+.tb-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid white}
+.new-tag{font-size:9px;font-weight:700;background:var(--brand);color:white;padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:middle}
+
+/* ── COURSE NAV ── */
+#cnav{position:fixed;left:var(--nw);top:var(--th);width:var(--cw);bottom:0;background:white;border-right:1px solid var(--border);overflow-y:auto;z-index:180}
+.cnav-head{padding:14px 16px 10px;border-bottom:1px solid var(--bg)}
+.cnav-course-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.cnav-sub{font-size:11px;color:var(--text3)}
+.ci{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:13px;color:var(--text2);border-left:3px solid transparent;transition:.1s;text-decoration:none;position:relative}
+.ci:hover{background:var(--bg);color:var(--blue)}
+.ci.active{background:var(--blue-light);border-left-color:var(--blue);color:var(--blue);font-weight:700}
+.ci svg{width:15px;height:15px;fill:currentColor;flex-shrink:0}
+.ci .badge{margin-left:auto;background:var(--red);color:white;font-size:9px;font-weight:700;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.ci .cnew{margin-left:auto;background:var(--brand);color:white;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px}
+.cnav-section{padding:8px 16px 4px;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-top:4px}
+
+/* ── MAIN ── */
+#main{position:fixed;left:calc(var(--nw) + var(--cw));right:0;top:var(--th);bottom:0;overflow-y:auto;background:var(--bg)}
+.pane{display:none;min-height:100%}
+.pane.active{display:block}
+
+/* ── SHARED ── */
+.page-wrap{padding:20px 24px}
+.card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden}
+.card-head{padding:12px 16px;border-bottom:1px solid var(--bg);display:flex;align-items:center;justify-content:space-between}
+.card-head h3{font-size:14px;font-weight:700}
+.card-body{padding:16px}
+.btn-p{background:var(--blue);color:white;border:none;border-radius:var(--r);padding:7px 16px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn-p:hover{background:var(--blue-dark)}
+.btn-s{background:white;color:var(--text2);border:1px solid var(--border);border-radius:var(--r);padding:7px 16px;font-family:var(--font);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn-s:hover{background:var(--bg)}
+.btn-brand{background:var(--brand);color:white;border:none;border-radius:var(--r);padding:7px 16px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
+.tag{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
+.tag-blue{background:var(--blue-light);color:var(--blue)}
+.tag-green{background:var(--green-light);color:var(--green-dark)}
+.tag-red{background:var(--red-light);color:var(--red)}
+.tag-amber{background:var(--amber-light);color:#92400E}
+.tag-purple{background:var(--purple-light);color:var(--purple)}
+.tag-teal{background:var(--teal-light);color:var(--teal)}
+.tag-brand{background:var(--brand-light);color:var(--brand-dark)}
+.divider{border:none;border-top:1px solid var(--bg);margin:12px 0}
+.prog-bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* ── RESEARCH DASHBOARD ── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.stat-card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:16px}
+.stat-val{font-size:28px;font-weight:900;margin-bottom:2px}
+.stat-label{font-size:12px;color:var(--text3);line-height:1.4}
+.stat-sub{font-size:11px;font-weight:700;margin-top:5px}
+.rbar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rbar-label{font-size:12px;color:var(--text2);width:195px;flex-shrink:0;line-height:1.3}
+.rbar-track{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:4px}
+.rbar-val{font-size:12px;font-weight:700;color:var(--text);width:36px;text-align:right;flex-shrink:0}
+.insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.insight-card{background:var(--bg);border-radius:var(--r);padding:12px;border-left:3px solid var(--border)}
+.insight-card.s{border-left-color:var(--blue)}
+.insight-card.f{border-left-color:var(--brand)}
+.insight-card.r{border-left-color:var(--green-dark)}
+.insight-card h4{font-size:12px;font-weight:700;margin-bottom:5px}
+.insight-card p{font-size:11px;color:var(--text3);line-height:1.5}
+.insight-card .verdict{font-size:10px;font-weight:700;margin-top:7px}
+
+/* ── PROJECT WORKSPACE ── */
+.workspace-layout{display:grid;grid-template-columns:1fr 256px;gap:16px}
+.sprint-board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sprint-col{background:var(--bg);border-radius:var(--r-md);padding:10px}
+.sprint-col-head{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.sprint-col-head .cnt{background:var(--border);color:var(--text3);font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px}
+.task-card{background:white;border-radius:var(--r);padding:10px;box-shadow:var(--shadow);margin-bottom:6px;cursor:pointer;transition:.1s;border-left:3px solid transparent}
+.task-card:hover{box-shadow:var(--shadow-md)}
+.task-card.pm{border-left-color:var(--blue)}
+.task-card.design{border-left-color:var(--purple)}
+.task-card.dev{border-left-color:var(--green-dark)}
+.task-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:5px;line-height:1.3}
+.task-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.task-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px}
+.task-av{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:8px;font-weight:700;flex-shrink:0}
+.milestone-item{background:white;border-radius:var(--r-md);padding:12px;box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin-bottom:6px}
+.milestone-item:hover{box-shadow:var(--shadow-md)}
+.m-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.m-icon svg{width:14px;height:14px;fill:currentColor}
+.m-icon.done{background:var(--green-light);color:var(--green-dark)}
+.m-icon.active{background:var(--blue-light);color:var(--blue)}
+.m-icon.soon{background:var(--bg);color:var(--text3)}
+.m-body{flex:1;min-width:0}
+.m-title{font-size:13px;font-weight:700;margin-bottom:2px}
+.m-sub{font-size:11px;color:var(--text3);line-height:1.4}
+.team-member{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bg)}
+.team-member:last-child{border-bottom:none}
+.tm-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;flex-shrink:0}
+.tm-name{font-size:13px;font-weight:700}
+.tm-role{font-size:11px;color:var(--text3)}
+
+/* ── PORTFOLIO ── */
+.portfolio-hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 55%,#0f3460 100%);border-radius:var(--r-lg);padding:28px;margin-bottom:18px;color:white;position:relative;overflow:hidden}
+.portfolio-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;background:rgba(7,112,163,0.18);border-radius:50%;filter:blur(48px);pointer-events:none}
+.ph-top{display:flex;align-items:flex-start;gap:18px;position:relative;z-index:1}
+.ph-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#0770A3,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:white;flex-shrink:0;border:2px solid rgba(255,255,255,0.2)}
+.ph-info h1{font-size:21px;font-weight:700;margin-bottom:3px}
+.ph-sub{font-size:12px;color:rgba(255,255,255,0.65);margin-bottom:10px}
+.ph-badges{display:flex;gap:6px;flex-wrap:wrap}
+.ph-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,0.25);color:rgba(255,255,255,0.85)}
+.ph-badge.verified{background:rgba(0,172,24,0.2);border-color:var(--green);color:#5EFFA3}
+.ph-badge.shipped{background:rgba(124,58,237,0.2);border-color:#A78BFA;color:#A78BFA}
+.ph-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px;position:relative;z-index:1}
+.ph-stat{text-align:center}
+.ph-stat-val{font-size:22px;font-weight:900;color:white}
+.ph-stat-label{font-size:10px;color:rgba(255,255,255,0.55);margin-top:2px}
+.artifact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.artifact-card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:.15s}
+.artifact-card:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.artifact-banner{height:110px;display:flex;align-items:center;justify-content:center;font-size:34px;position:relative}
+.verified-stamp{position:absolute;top:8px;right:8px;background:rgba(0,122,18,0.9);color:white;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;display:flex;align-items:center;gap:3px}
+.artifact-body{padding:11px 14px}
+.artifact-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.artifact-desc{font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:7px}
+.artifact-meta{display:flex;gap:5px;flex-wrap:wrap}
+.cred-card{background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);border-radius:var(--r-lg);padding:18px;color:white;margin-bottom:8px;position:relative;overflow:hidden}
+.cred-card::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M0 40L40 0H20L0 20M40 40V20L20 40'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.cred-top{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1}
+.cred-icon{width:38px;height:38px;border-radius:var(--r);background:rgba(124,58,237,0.25);border:1px solid rgba(124,58,237,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cred-icon svg{width:20px;height:20px;fill:#A78BFA}
+.cred-body h4{font-size:13px;font-weight:700;margin-bottom:3px}
+.cred-body p{font-size:11px;color:rgba(255,255,255,0.55)}
+.cred-verify{margin-left:auto;font-size:9px;font-weight:700;color:#5EFFA3;border:1px solid rgba(0,172,24,0.35);background:rgba(0,172,24,0.1);padding:3px 8px;border-radius:20px;display:flex;align-items:center;gap:3px;flex-shrink:0}
+.cred-verify svg{width:10px;height:10px;fill:currentColor}
+.cred-details{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;position:relative;z-index:1}
+.cred-detail{text-align:center}
+.cred-detail-val{font-size:12px;font-weight:700;color:white}
+.cred-detail-label{font-size:10px;color:rgba(255,255,255,0.45)}
+.evidence-box{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.evidence-box h3{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.evidence-box h3 svg{width:15px;height:15px}
+.decision-item{padding:10px 12px;background:var(--bg);border-radius:var(--r);border-left:3px solid var(--blue);margin-bottom:6px}
+.decision-item:last-child{margin-bottom:0}
+.decision-item h4{font-size:12px;font-weight:700;margin-bottom:3px}
+.decision-item p{font-size:11px;color:var(--text3);line-height:1.4}
+.decision-item .d-meta{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* ── FACULTY ── */
+.faculty-layout{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.tp-item{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:12px 16px;cursor:pointer;margin-bottom:8px}
+.tp-item:hover{box-shadow:var(--shadow-md)}
+.tp-top{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.tp-name{font-size:13px;font-weight:700;flex:1}
+.tp-status{font-size:11px;font-weight:700;padding:2px 7px;border-radius:3px}
+.tp-avs{display:flex;gap:3px;margin-bottom:7px}
+.tp-av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:9px;font-weight:700;border:1.5px solid white}
+.tp-row{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.tp-rl{font-size:11px;color:var(--text3);width:80px}
+.tp-bar{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.tp-fill{height:100%;border-radius:3px}
+.tp-pct{font-size:11px;font-weight:700;width:30px;text-align:right}
+.rubric-table{width:100%;border-collapse:collapse}
+.rubric-table th{text-align:left;font-size:11px;font-weight:700;color:var(--text3);padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px}
+.rubric-table td{padding:8px 10px;border-bottom:1px solid var(--bg);font-size:12px;color:var(--text2);vertical-align:middle}
+.rubric-table tr:last-child td{border-bottom:none}
+.sc{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+
+/* ── METRICS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi-card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:14px;text-align:center}
+.kpi-val{font-size:26px;font-weight:900;margin-bottom:2px}
+.kpi-label{font-size:11px;color:var(--text3);line-height:1.4}
+.kpi-target{font-size:10px;font-weight:700;margin-top:4px}
+.phase-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.phase-card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:12px;border-top:3px solid var(--border)}
+.phase-card.done{border-top-color:var(--green-dark)}
+.phase-card.current{border-top-color:var(--blue)}
+.phase-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:4px}
+.phase-title{font-size:13px;font-weight:700;margin-bottom:8px}
+.phase-item{font-size:11px;color:var(--text3);display:flex;gap:5px;align-items:flex-start;margin-bottom:3px;line-height:1.4}
+.phase-item::before{content:'+';color:var(--blue);font-weight:700;flex-shrink:0}
+
+/* ── COMPETITIVE ── */
+.comp-table{width:100%;border-collapse:collapse}
+.comp-table th{text-align:left;padding:8px 10px;border-bottom:2px solid var(--border);font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.comp-table td{padding:8px 10px;border-bottom:1px solid var(--bg);vertical-align:middle;font-size:12px}
+.comp-table .pname{font-weight:700;color:var(--text)}
+.comp-table .canvas-row{background:rgba(7,112,163,0.04)}
+.comp-icon{text-align:center;font-size:14px}
+.canvas-pill{background:linear-gradient(135deg,var(--blue),var(--brand));color:white;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px}
+
+/* ── MODAL / TOAST ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:white;border-radius:var(--r-md);box-shadow:var(--shadow-lg);width:500px;max-height:80vh;overflow-y:auto}
+.modal-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:15px;font-weight:700}
+.modal-close{width:26px;height:26px;border-radius:var(--r);border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3)}
+.modal-close svg{width:16px;height:16px;fill:currentColor}
+.modal-body{padding:18px}
+.modal-foot{padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-label{display:block;font-size:13px;font-weight:700;margin-bottom:4px}
+.form-input{width:100%;border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;font-family:var(--font);font-size:13px;outline:none;margin-bottom:12px}
+.form-input:focus{border-color:var(--blue)}
+#toast{position:fixed;bottom:24px;right:20px;background:var(--text);color:white;padding:10px 16px;border-radius:var(--r-md);font-size:13px;z-index:600;box-shadow:var(--shadow-lg);transform:translateY(20px);opacity:0;transition:.3s;pointer-events:none;display:flex;align-items:center;gap:8px;max-width:380px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast svg{width:15px;height:15px;fill:var(--green);flex-shrink:0}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- GLOBAL NAV -->
+<nav id="gnav">
+  <div class="gnav-logo" onclick="go('research')">
+    <svg viewBox="0 0 40 40"><path d="M20 4C11.16 4 4 11.16 4 20s7.16 16 16 16 16-7.16 16-16S28.84 4 20 4zm0 28c-6.62 0-12-5.38-12-12S13.38 8 20 8s12 5.38 12 12-5.38 12-12 12z"/><path d="M20 12c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 12c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+  </div>
+  <div class="gnav-items">
+    <div class="gi active" id="gi-research" onclick="go('research')">
+      <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="gi" id="gi-workspace" onclick="go('workspace')">
+      <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z"/></svg>
+      <span>Projects</span>
+      <div class="nb g">NEW</div>
+    </div>
+    <div class="gi" id="gi-portfolio" onclick="go('portfolio')">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+      <span>Portfolio</span>
+      <div class="nb g">NEW</div>
+    </div>
+    <div class="gi" id="gi-faculty" onclick="go('faculty')">
+      <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18V15c0 3.87 3.13 7 7 7s7-3.13 7-7v-3.82L23 9 12 3z"/></svg>
+      <span>Faculty</span>
+    </div>
+    <div class="gi" id="gi-metrics" onclick="go('metrics')">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+      <span>Metrics</span>
+    </div>
+    <div class="gi" id="gi-competitive" onclick="go('competitive')">
+      <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      <span>Market</span>
+    </div>
+  </div>
+  <div class="gnav-spacer"></div>
+  <div style="padding-bottom:10px;width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="gi" style="padding:8px 0"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#BCC3C9"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg><span style="font-size:10px;color:#BCC3C9">Help</span></div>
+    <div class="gnav-avatar">MM</div>
+  </div>
+</nav>
+
+<!-- TOPBAR -->
+<header id="topbar">
+  <div class="tb-crumb">
+    <span class="tb-course" onclick="go('research')">Canvas — Execution Hub Proposal</span>
+    <span class="tb-sep">›</span>
+    <span class="tb-curr" id="tb-curr">Research Dashboard</span>
+  </div>
+  <div class="tb-right">
+    <div class="tb-search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="text" placeholder="Search Canvas..."></div>
+    <button class="tb-btn" onclick="toast('3 new feature proposal notifications')"><svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg><div class="tb-dot"></div></button>
+    <button class="tb-btn" onclick="openModal()"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+  </div>
+</header>
+
+<!-- COURSE NAV -->
+<nav id="cnav">
+  <div class="cnav-head">
+    <div class="cnav-course-name">Canvas Execution Hub</div>
+    <div class="cnav-sub">Product Proposal · Spring 2026</div>
+  </div>
+  <div class="cnav-section">Proposal</div>
+  <a class="ci active" onclick="go('research')" id="ci-research">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Why Canvas Needs This
+  </a>
+  <a class="ci" onclick="goStep(1)" id="ci-workspace">
+    <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    Project Workspace<span class="cnew">NEW</span>
+  </a>
+  <a class="ci" id="ci-step1" onclick="goStep(1)" style="padding-left:28px;font-size:12px">
+    <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    1 — Browse Projects
+  </a>
+  <a class="ci" id="ci-step2" onclick="goStep(2)" style="padding-left:28px;font-size:12px">
+    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    2 — Choose Position
+  </a>
+  <a class="ci" id="ci-step3" onclick="goStep(3)" style="padding-left:28px;font-size:12px">
+    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+    3 — Commit and Join
+  </a>
+  <a class="ci" id="ci-step4" onclick="goStep(4)" style="padding-left:28px;font-size:12px">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+    4 — Your Workspace
+  </a>
+  <a class="ci" onclick="go('portfolio')" id="ci-portfolio">
+    <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+    Verified Portfolio<span class="cnew">NEW</span>
+  </a>
+  <div class="cnav-section">Stakeholders</div>
+  <a class="ci" onclick="go('faculty')" id="ci-faculty">
+    <svg viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18V15c0 3.87 3.13 7 7 7s7-3.13 7-7v-3.82L23 9 12 3z"/></svg>
+    Faculty Oversight
+  </a>
+  <a class="ci" onclick="toast('Recruiter view — share canvas.instructure.com/portfolio/student-id')">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+    Recruiter View
+  </a>
+  <div class="cnav-section">Evidence</div>
+  <a class="ci" onclick="go('metrics')" id="ci-metrics">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>
+    Success Metrics
+  </a>
+  <a class="ci" onclick="go('competitive')" id="ci-competitive">
+    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3z"/></svg>
+    Competitive Landscape
+  </a>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+  <!-- ── RESEARCH DASHBOARD ── -->
+  <div id="pane-research" class="pane active">
+    <div class="page-wrap">
+
+      <!-- Hero banner -->
+      <div style="background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:var(--r-lg);padding:24px 28px;margin-bottom:18px;color:white;display:flex;align-items:center;gap:24px">
+        <div style="flex:1">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:5px">Canvas by Instructure · New Feature Proposal · March 2026</div>
+          <h1 style="font-size:22px;font-weight:900;margin-bottom:5px">Canvas Execution Hub</h1>
+          <p style="font-size:13px;color:rgba(255,255,255,0.7);max-width:580px;line-height:1.6">Adding team-based project execution, verified portfolios, and faculty oversight tools natively into Canvas — so students build real products, educators manage outcomes at scale, and institutions produce graduates employers actually trust.</p>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn-p" onclick="go('workspace')">See the Feature</button>
+            <button style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;border-radius:var(--r);padding:7px 14px;font-family:var(--font);font-size:13px;cursor:pointer" onclick="go('portfolio')">View Student Portfolio</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-shrink:0">
+          <div style="text-align:center;background:rgba(255,255,255,0.06);border-radius:var(--r);padding:12px 16px"><div style="font-size:32px;font-weight:900">5,582</div><div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px">Survey responses</div></div>
+          <div style="text-align:center;background:rgba(255,255,255,0.06);border-radius:var(--r);padding:12px 16px"><div style="font-size:32px;font-weight:900">13.5%</div><div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px">Student completion rate</div></div>
+          <div style="text-align:center;background:rgba(255,255,255,0.06);border-radius:var(--r);padding:12px 16px"><div style="font-size:32px;font-weight:900">34.1%</div><div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px">Recruiters trust portfolios most</div></div>
+          <div style="text-align:center;background:rgba(255,255,255,0.06);border-radius:var(--r);padding:12px 16px"><div style="font-size:32px;font-weight:900">39.6%</div><div style="font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px">Faculty cite no tools as top barrier</div></div>
+        </div>
+      </div>
+
+      <!-- Gap callout -->
+      <div style="background:#FEF9C3;border:1px solid #F6C94E;border-radius:var(--r-md);padding:14px 18px;margin-bottom:18px;display:flex;gap:12px;align-items:flex-start">
+        <svg style="width:18px;height:18px;fill:#92400E;flex-shrink:0;margin-top:1px" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#5A4400;margin-bottom:3px">The core problem Canvas has not yet solved</div>
+          <div style="font-size:13px;color:#7A5C00;line-height:1.6">"Canvas tells students <em>what to do</em> — but not <em>how to coordinate doing it</em>." Students understand AI and technology concepts but have never built something end to end, worked in cross-functional teams, or produced portfolio-ready artifacts. Canvas is the platform they live on every day. Adding execution tools here — where the course content, rubrics, deadlines, and faculty are already present — is the most direct path to closing this gap.</div>
+        </div>
+      </div>
+
+      <!-- Key stats -->
+      <div class="stat-row">
+        <div class="stat-card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="width:26px;height:26px;background:var(--red-light);border-radius:50%;display:flex;align-items:center;justify-content:center"><svg style="width:13px;height:13px;fill:var(--red)" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></div><span style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Student Execution Gap</span></div>
+          <div class="stat-val" style="color:var(--red)">13.5%</div>
+          <div class="stat-label">of students report usually completing their projects — from 3,801 student responses</div>
+          <div class="stat-sub" style="color:var(--red)">Only 24.7% have completed multiple projects total</div>
+        </div>
+        <div class="stat-card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="width:26px;height:26px;background:var(--amber-light);border-radius:50%;display:flex;align-items:center;justify-content:center"><svg style="width:13px;height:13px;fill:var(--amber)" viewBox="0 0 24 24"><path d="M12 3L1 9l4 2.18V15c0 3.87 3.13 7 7 7s7-3.13 7-7v-3.82L23 9 12 3z"/></svg></div><span style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Faculty Infrastructure Gap</span></div>
+          <div class="stat-val" style="color:var(--amber)">39.6%</div>
+          <div class="stat-label">of faculty cite limited tools or structure as their biggest challenge running project-based courses</div>
+          <div class="stat-sub" style="color:var(--amber)">35.5% say quality of execution is hardest to evaluate</div>
+        </div>
+        <div class="stat-card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="width:26px;height:26px;background:var(--green-light);border-radius:50%;display:flex;align-items:center;justify-content:center"><svg style="width:13px;height:13px;fill:var(--green-dark)" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Recruiter Signal Gap</span></div>
+          <div class="stat-val" style="color:var(--green-dark)">34.1%</div>
+          <div class="stat-label">of recruiters trust portfolios and demos most — above resumes, grades, or certifications</div>
+          <div class="stat-sub" style="color:var(--green-dark)">Finished, working products rank 30.3% — from 1,150 responses</div>
+        </div>
+      </div>
+
+      <!-- Research findings split -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="card">
+          <div class="card-head"><h3>What Students Said</h3><span class="tag tag-blue">3,801 responses</span></div>
+          <div class="card-body">
+            <div class="rbar-row"><span class="rbar-label">No/very limited project experience</span><div class="rbar-track"><div class="rbar-fill" style="width:25.4%;background:var(--red)"></div></div><span class="rbar-val">25.4%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Struggle with decision-making</span><div class="rbar-track"><div class="rbar-fill" style="width:18.7%;background:var(--amber)"></div></div><span class="rbar-val">18.7%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Cannot finish and ship projects</span><div class="rbar-track"><div class="rbar-fill" style="width:16.6%;background:var(--amber)"></div></div><span class="rbar-val">16.6%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Weak portfolio despite coursework</span><div class="rbar-track"><div class="rbar-fill" style="width:16.9%;background:var(--blue)"></div></div><span class="rbar-val">16.9%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Cannot explain their work in interviews</span><div class="rbar-track"><div class="rbar-fill" style="width:16.9%;background:var(--blue)"></div></div><span class="rbar-val">16.9%</span></div>
+            <div class="divider"></div>
+            <div style="background:var(--green-light);border-radius:var(--r);padding:9px 11px;font-size:12px;color:var(--green-dark)"><strong>Demand signal:</strong> Nearly 50% said they would participate in a structured, team-based project experience inside their existing learning platform. They do not want a new app. They want execution built into Canvas.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>What Recruiters Said</h3><span class="tag tag-green">1,150 responses</span></div>
+          <div class="card-body">
+            <div class="rbar-row"><span class="rbar-label">Portfolio and demos — most trusted signal</span><div class="rbar-track"><div class="rbar-fill" style="width:34.1%;background:var(--green-dark)"></div></div><span class="rbar-val">34.1%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Clear impact or results matters most</span><div class="rbar-track"><div class="rbar-fill" style="width:34.2%;background:var(--green-dark)"></div></div><span class="rbar-val">34.2%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Evidence of decision-making</span><div class="rbar-track"><div class="rbar-fill" style="width:31.9%;background:var(--blue)"></div></div><span class="rbar-val">31.9%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Finished and working products</span><div class="rbar-track"><div class="rbar-fill" style="width:30.3%;background:var(--blue)"></div></div><span class="rbar-val">30.3%</span></div>
+            <div class="rbar-row"><span class="rbar-label">Ability to work in teams</span><div class="rbar-track"><div class="rbar-fill" style="width:19.4%;background:var(--purple)"></div></div><span class="rbar-val">19.4%</span></div>
+            <div class="divider"></div>
+            <div style="background:var(--blue-light);border-radius:var(--r);padding:9px 11px;font-size:12px;color:var(--blue)"><strong>Key finding:</strong> Recruiters trust portfolios and demos more than resumes or academic credentials. Canvas adding a faculty-verified portfolio directly inside the platform is the single most valuable hiring signal Canvas could create.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cross-stakeholder alignment -->
+      <div class="card">
+        <div class="card-head"><h3>The Same Gap — Seen from Three Directions</h3><span class="tag tag-brand">Validated across 5,582 responses</span></div>
+        <div class="card-body">
+          <div class="insight-grid">
+            <div class="insight-card s">
+              <h4>Students</h4>
+              <p>"I understand the theory but have never built something end to end. Group projects lack structure and accountability. When applying for jobs, I struggle to explain what I actually did."</p>
+              <div class="verdict" style="color:var(--blue)">NEED: structured execution + credible proof inside their existing platform</div>
+            </div>
+            <div class="insight-card f">
+              <h4>Faculty</h4>
+              <p>"Running real projects across many teams is messy and time-consuming. Project quality varies widely. Evaluating execution, collaboration, and decision-making feels subjective."</p>
+              <div class="verdict" style="color:var(--brand)">NEED: tools that reduce overhead — not add to it — inside the platform they already use</div>
+            </div>
+            <div class="insight-card r">
+              <h4>Recruiters</h4>
+              <p>"Resumes and certifications do not reliably signal real ability. Candidates struggle to talk about real-world problem solving. Hiring early-career talent requires heavy screening and guesswork."</p>
+              <div class="verdict" style="color:var(--green-dark)">NEED: verifiable, structured evidence of execution — not another certificate</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;text-align:center;background:linear-gradient(135deg,var(--blue-light),var(--purple-light));border-radius:var(--r);padding:14px">
+            <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px">"Knowledge exists — but execution does not"</div>
+            <div style="font-size:12px;color:var(--text3)">All three groups point to the same gap. Canvas is already where students, faculty, and institutions meet. Adding execution tools here is not a new product — it is Canvas fulfilling its full potential.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 4-STEP PROJECT WORKSPACE ── -->
+  <div id="pane-workspace" class="pane">
+  <style>
+  /* ── STEP PROGRESS BAR ── */
+  .step-bar{display:flex;align-items:center;gap:0;margin-bottom:20px;background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:14px 20px}
+  .step-node{display:flex;align-items:center;gap:8px;flex:1;position:relative}
+  .step-node:last-child{flex:none}
+  .step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;cursor:pointer;transition:.2s;border:2px solid var(--border);background:white;color:var(--text3)}
+  .step-circle.done{background:var(--green-dark);border-color:var(--green-dark);color:white}
+  .step-circle.active{background:var(--blue);border-color:var(--blue);color:white}
+  .step-label{font-size:12px;font-weight:700;color:var(--text3)}
+  .step-label.active{color:var(--blue)}
+  .step-label.done{color:var(--green-dark)}
+  .step-line{flex:1;height:2px;background:var(--border);margin:0 8px}
+  .step-line.done{background:var(--green-dark)}
+  /* ── PROJECT CARDS ── */
+  .proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+  .proj-card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;border:2px solid transparent;transition:.15s}
+  .proj-card:hover{box-shadow:var(--shadow-md);border-color:var(--border)}
+  .proj-card.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(7,112,163,0.15)}
+  .proj-card-banner{height:60px;display:flex;align-items:center;padding:0 14px;gap:10px}
+  .proj-card-banner .domain-icon{font-size:22px}
+  .proj-card-banner h3{font-size:14px;font-weight:700;color:white;flex:1;line-height:1.2}
+  .proj-card-body{padding:11px 14px}
+  .proj-card-desc{font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:10px}
+  .proj-roles{display:flex;flex-direction:column;gap:4px}
+  .proj-role-row{display:flex;align-items:center;gap:7px;font-size:11px}
+  .proj-role-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .proj-role-name{color:var(--text2);font-weight:600;width:110px}
+  .proj-role-status{font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px;margin-left:auto}
+  .role-open{background:var(--green-light);color:var(--green-dark)}
+  .role-filled{background:var(--bg);color:var(--text3)}
+  .filter-chips{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .chip{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:white;color:var(--text3);cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--blue);color:var(--blue)}
+  .chip.active{background:var(--blue);border-color:var(--blue);color:white}
+  /* ── ROLE CARDS ── */
+  .role-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .role-card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:16px;cursor:pointer;border:2px solid transparent;transition:.15s;position:relative}
+  .role-card:hover:not(.role-disabled){box-shadow:var(--shadow-md);border-color:var(--border)}
+  .role-card.role-selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(7,112,163,0.15)}
+  .role-card.role-disabled{opacity:.5;cursor:not-allowed;background:var(--bg)}
+  .role-card-icon{width:40px;height:40px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+  .role-card-title{font-size:14px;font-weight:700;margin-bottom:4px}
+  .role-card-sub{font-size:11px;color:var(--text3);margin-bottom:10px}
+  .role-deliverables{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .role-deliverable{font-size:11px;color:var(--text2);display:flex;gap:5px;align-items:flex-start}
+  .role-deliverable::before{content:'→';color:var(--blue);font-weight:700;flex-shrink:0}
+  .role-skills{display:flex;gap:4px;flex-wrap:wrap}
+  .skill-chip{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;background:var(--blue-light);color:var(--blue)}
+  .role-selected-check{position:absolute;top:10px;right:10px;width:20px;height:20px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .role-selected-check svg{width:12px;height:12px;fill:white}
+  .role-taken-badge{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;background:var(--bg);color:var(--text3);padding:2px 6px;border-radius:3px;border:1px solid var(--border)}
+  /* ── COMMIT FORM ── */
+  .commit-layout{display:grid;grid-template-columns:1fr 260px;gap:16px}
+  .avail-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .avail-day{text-align:center;cursor:pointer}
+  .avail-day-label{font-size:10px;font-weight:700;color:var(--text3);margin-bottom:4px;text-transform:uppercase}
+  .avail-slot{height:28px;border-radius:3px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);cursor:pointer;transition:.15s;margin-bottom:2px}
+  .avail-slot.on{background:var(--blue);border-color:var(--blue);color:white}
+  .skills-chip-editor{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--bg);border-radius:var(--r);border:1px solid var(--border);min-height:44px;cursor:text}
+  .skill-tag{font-size:11px;font-weight:700;background:var(--blue-light);color:var(--blue);padding:3px 8px;border-radius:3px;display:flex;align-items:center;gap:4px;cursor:pointer}
+  .skill-tag .rm{font-size:13px;line-height:1;color:var(--blue);opacity:.6}
+  .skill-tag .rm:hover{opacity:1}
+  .skill-input{border:none;outline:none;font-family:var(--font);font-size:12px;background:transparent;color:var(--text);min-width:80px}
+  .checkout-card{background:white;border-radius:var(--r-md);box-shadow:var(--shadow);padding:14px;position:sticky;top:0}
+  .checkout-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--bg);font-size:12px}
+  .checkout-row:last-child{border-bottom:none}
+  .checkout-label{color:var(--text3);font-weight:600}
+  .checkout-val{color:var(--text);font-weight:700;text-align:right;max-width:140px}
+  .milestone-timeline{display:flex;flex-direction:column;gap:0;margin-top:8px}
+  .ml-item{display:flex;gap:8px;padding:5px 0;position:relative}
+  .ml-item::before{content:'';position:absolute;left:7px;top:20px;width:2px;height:calc(100% - 14px);background:var(--border)}
+  .ml-item:last-child::before{display:none}
+  .ml-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border);background:white;flex-shrink:0;margin-top:2px}
+  .ml-dot.done{background:var(--green-dark);border-color:var(--green-dark)}
+  .ml-text{font-size:11px;color:var(--text3)}
+  .ml-text strong{color:var(--text);display:block;font-weight:700}
+  .ck-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+  .ck-box{width:16px;height:16px;border:2px solid var(--border);border-radius:3px;flex-shrink:0;cursor:pointer;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .ck-box.checked{background:var(--blue);border-color:var(--blue)}
+  .ck-box.checked svg{display:block}
+  .ck-box svg{display:none;width:10px;height:10px;fill:white}
+  .ck-label{font-size:12px;color:var(--text2);line-height:1.4;cursor:pointer}
+  /* ── WORKSPACE STEP 4 ── */
+  .role-banner{background:linear-gradient(135deg,var(--blue),var(--blue-dark));border-radius:var(--r-md);padding:12px 18px;color:white;display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .role-banner-badge{background:rgba(255,255,255,0.2);border-radius:var(--r);padding:4px 10px;font-size:12px;font-weight:700}
+  .my-task{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:var(--r);margin-bottom:5px;border-left:3px solid var(--brand)}
+  .my-task.urgent{background:#FFF5F0;border-left-color:var(--red)}
+  .my-task.soon{background:var(--amber-light);border-left-color:var(--amber)}
+  .my-task.ok{background:var(--blue-light);border-left-color:var(--blue)}
+  .my-task-title{font-size:12px;font-weight:700;color:var(--text);line-height:1.3}
+  .my-task-due{font-size:10px;font-weight:700;margin-top:2px}
+  /* orange highlight for "mine" tasks on kanban */
+  .task-card.mine{border-left-color:var(--brand)!important;background:var(--brand-light)}
+  </style>
+    <div class="page-wrap">
+
+      <!-- STEP PROGRESS BAR -->
+      <div class="step-bar" id="step-bar">
+        <div class="step-node">
+          <div class="step-circle active" id="sc1" onclick="goStep(1)">1</div>
+          <span class="step-label active" id="sl1">Browse Projects</span>
+        </div>
+        <div class="step-line" id="sline1"></div>
+        <div class="step-node">
+          <div class="step-circle" id="sc2" onclick="goStep(2)">2</div>
+          <span class="step-label" id="sl2">Choose Position</span>
+        </div>
+        <div class="step-line" id="sline2"></div>
+        <div class="step-node">
+          <div class="step-circle" id="sc3" onclick="goStep(3)">3</div>
+          <span class="step-label" id="sl3">Commit and Join</span>
+        </div>
+        <div class="step-line" id="sline3"></div>
+        <div class="step-node">
+          <div class="step-circle" id="sc4" onclick="goStep(4)">4</div>
+          <span class="step-label" id="sl4">Project Workspace</span>
+        </div>
+      </div>
+
+      <!-- ══ STEP 1 — BROWSE PROJECTS ══ -->
+      <div id="ws-step1">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div><h1 style="font-size:17px;font-weight:700;margin-bottom:2px">Browse Available Projects</h1><div style="font-size:12px;color:var(--text3)">Select a project to join. Each project has open role slots — your role will be locked once you commit.</div></div>
+        </div>
+        <div class="filter-chips" id="filter-chips">
+          <div class="chip active" onclick="filterProj(this,'all')">All Domains</div>
+          <div class="chip" onclick="filterProj(this,'AI/ML')">AI / ML</div>
+          <div class="chip" onclick="filterProj(this,'Sustainability')">Sustainability</div>
+          <div class="chip" onclick="filterProj(this,'HealthTech')">HealthTech</div>
+          <div class="chip" onclick="filterProj(this,'EdTech')">EdTech</div>
+        </div>
+        <div class="proj-grid" id="proj-grid">
+          <!-- Card 1 -->
+          <div class="proj-card" data-domain="AI/ML" data-proj="0" onclick="selectProj(this,0)">
+            <div class="proj-card-banner" style="background:linear-gradient(135deg,#1a1a2e,#0f3460)">
+              <span class="domain-icon">🤖</span>
+              <h3>AI-Powered Study Companion</h3>
+            </div>
+            <div class="proj-card-body">
+              <div style="display:flex;gap:6px;margin-bottom:7px"><span class="tag tag-blue" style="font-size:10px">AI / ML</span><span class="tag tag-purple" style="font-size:10px">8 weeks</span></div>
+              <div class="proj-card-desc">Build an AI-powered study tool that adapts quiz difficulty based on learning pace. Integrates with Canvas grade data and produces a verified portfolio artifact on completion.</div>
+              <div class="proj-roles">
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--blue)"></div><span class="proj-role-name">Product Manager</span><span class="proj-role-status role-filled">Filled — Anika K.</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--purple)"></div><span class="proj-role-name">UX Designer</span><span class="proj-role-status role-filled">Filled — Sofia R.</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--green-dark)"></div><span class="proj-role-name">AI Developer</span><span class="proj-role-status role-open">1 spot open</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Card 2 -->
+          <div class="proj-card" data-domain="Sustainability" data-proj="1" onclick="selectProj(this,1)">
+            <div class="proj-card-banner" style="background:linear-gradient(135deg,#007A12,#0D9488)">
+              <span class="domain-icon">🌱</span>
+              <h3>Campus Carbon Tracker</h3>
+            </div>
+            <div class="proj-card-body">
+              <div style="display:flex;gap:6px;margin-bottom:7px"><span class="tag tag-green" style="font-size:10px">Sustainability</span><span class="tag tag-purple" style="font-size:10px">8 weeks</span></div>
+              <div class="proj-card-desc">A dashboard that tracks SJSU campus carbon emissions by building, transportation, and energy source — helping facilities teams identify quick wins for reduction targets.</div>
+              <div class="proj-roles">
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--blue)"></div><span class="proj-role-name">Product Manager</span><span class="proj-role-status role-open">1 spot open</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--purple)"></div><span class="proj-role-name">UX Designer</span><span class="proj-role-status role-open">1 spot open</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--green-dark)"></div><span class="proj-role-name">AI Developer</span><span class="proj-role-status role-filled">Filled — James L.</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Card 3 -->
+          <div class="proj-card" data-domain="HealthTech" data-proj="2" onclick="selectProj(this,2)">
+            <div class="proj-card-banner" style="background:linear-gradient(135deg,#C55A00,#7C3AED)">
+              <span class="domain-icon">🏥</span>
+              <h3>Mental Wellness Check-in App</h3>
+            </div>
+            <div class="proj-card-body">
+              <div style="display:flex;gap:6px;margin-bottom:7px"><span class="tag tag-brand" style="font-size:10px">HealthTech</span><span class="tag tag-purple" style="font-size:10px">8 weeks</span></div>
+              <div class="proj-card-desc">A daily mental wellness check-in tool for college students using AI sentiment analysis to surface early burnout signals and connect students with campus resources proactively.</div>
+              <div class="proj-roles">
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--blue)"></div><span class="proj-role-name">Product Manager</span><span class="proj-role-status role-open">1 spot open</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--purple)"></div><span class="proj-role-name">UX Designer</span><span class="proj-role-status role-filled">Filled — Maria C.</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--green-dark)"></div><span class="proj-role-name">AI Developer</span><span class="proj-role-status role-open">1 spot open</span></div>
+              </div>
+            </div>
+          </div>
+          <!-- Card 4 -->
+          <div class="proj-card" data-domain="EdTech" data-proj="3" onclick="selectProj(this,3)">
+            <div class="proj-card-banner" style="background:linear-gradient(135deg,#0770A3,#4C1D95)">
+              <span class="domain-icon">📚</span>
+              <h3>Peer Tutoring Matchmaker</h3>
+            </div>
+            <div class="proj-card-body">
+              <div style="display:flex;gap:6px;margin-bottom:7px"><span class="tag tag-blue" style="font-size:10px">EdTech</span><span class="tag tag-purple" style="font-size:10px">8 weeks</span></div>
+              <div class="proj-card-desc">An AI matchmaking tool that pairs students seeking tutoring with peer tutors based on course, availability, learning style, and prior session ratings — all inside Canvas.</div>
+              <div class="proj-roles">
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--blue)"></div><span class="proj-role-name">Product Manager</span><span class="proj-role-status role-open">1 spot open</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--purple)"></div><span class="proj-role-name">UX Designer</span><span class="proj-role-status role-open">1 spot open</span></div>
+                <div class="proj-role-row"><div class="proj-role-dot" style="background:var(--green-dark)"></div><span class="proj-role-name">AI Developer</span><span class="proj-role-status role-open">1 spot open</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end"><button class="btn-p" id="step1-next" onclick="goStep(2)" disabled style="opacity:.4;cursor:not-allowed">Choose Your Position →</button></div>
+      </div>
+
+      <!-- ══ STEP 2 — CHOOSE POSITION ══ -->
+      <div id="ws-step2" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div><h1 style="font-size:17px;font-weight:700;margin-bottom:2px" id="s2-proj-title">Choose Your Role</h1><div style="font-size:12px;color:var(--text3)">Each role has locked deliverables and skills. Grayed roles are already filled on this project.</div></div>
+          <button class="btn-s" onclick="goStep(1)">← Back to Projects</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 240px;gap:16px">
+          <div>
+            <div class="role-cards" id="role-cards">
+              <!-- PM -->
+              <div class="role-card" id="rc-pm" onclick="selectRole(this,'pm')">
+                <div class="role-card-icon" style="background:var(--blue-light)">🧭</div>
+                <div class="role-card-title">Product Manager</div>
+                <div class="role-card-sub">Own the problem. Define the roadmap. Ship the outcome.</div>
+                <div class="role-deliverables">
+                  <div class="role-deliverable">Problem statement and user research synthesis</div>
+                  <div class="role-deliverable">Product roadmap and milestone plan</div>
+                  <div class="role-deliverable">Decision log — 8+ documented decisions</div>
+                  <div class="role-deliverable">Final demo presentation and case study</div>
+                </div>
+                <div class="role-skills"><span class="skill-chip">Strategy</span><span class="skill-chip">Research</span><span class="skill-chip">Roadmapping</span><span class="skill-chip">Stakeholder mgmt</span></div>
+              </div>
+              <!-- Designer -->
+              <div class="role-card" id="rc-ux" onclick="selectRole(this,'ux')">
+                <div class="role-card-icon" style="background:var(--purple-light)">🎨</div>
+                <div class="role-card-title">UX Designer</div>
+                <div class="role-card-sub">Own the experience. Design for real users.</div>
+                <div class="role-deliverables">
+                  <div class="role-deliverable">User journey map — 3 personas</div>
+                  <div class="role-deliverable">Low-fidelity wireframes — 6 screens</div>
+                  <div class="role-deliverable">High-fidelity mockups in Figma</div>
+                  <div class="role-deliverable">Usability test report with 5 participants</div>
+                </div>
+                <div class="role-skills"><span class="skill-chip" style="background:var(--purple-light);color:var(--purple)">Figma</span><span class="skill-chip" style="background:var(--purple-light);color:var(--purple)">UX Research</span><span class="skill-chip" style="background:var(--purple-light);color:var(--purple)">Prototyping</span></div>
+              </div>
+              <!-- Dev -->
+              <div class="role-card" id="rc-dev" onclick="selectRole(this,'dev')">
+                <div class="role-card-icon" style="background:var(--green-light)">⚙️</div>
+                <div class="role-card-title">AI Developer</div>
+                <div class="role-card-sub">Own the build. Ship a working product.</div>
+                <div class="role-deliverables">
+                  <div class="role-deliverable">Backend API — Node.js / Express / Firebase</div>
+                  <div class="role-deliverable">AI model integration and prompt engineering</div>
+                  <div class="role-deliverable">Working MVP deployed and demo-ready</div>
+                  <div class="role-deliverable">Technical architecture documentation</div>
+                </div>
+                <div class="role-skills"><span class="skill-chip" style="background:var(--green-light);color:var(--green-dark)">Python</span><span class="skill-chip" style="background:var(--green-light);color:var(--green-dark)">Node.js</span><span class="skill-chip" style="background:var(--green-light);color:var(--green-dark)">Firebase</span><span class="skill-chip" style="background:var(--green-light);color:var(--green-dark)">LLM APIs</span></div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px">
+              <button class="btn-s" onclick="goStep(1)">← Back</button>
+              <button class="btn-p" id="step2-next" onclick="goStep(3)" disabled style="opacity:.4;cursor:not-allowed">Commit to This Role →</button>
+            </div>
+          </div>
+          <!-- Right sidebar: project preview -->
+          <div class="checkout-card">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px">Project Preview</div>
+            <div class="checkout-row"><span class="checkout-label">Project</span><span class="checkout-val" id="prev-proj">—</span></div>
+            <div class="checkout-row"><span class="checkout-label">Domain</span><span class="checkout-val" id="prev-domain">—</span></div>
+            <div class="checkout-row"><span class="checkout-label">Your role</span><span class="checkout-val" id="prev-role">Not selected</span></div>
+            <div class="checkout-row"><span class="checkout-label">Instructor</span><span class="checkout-val">Prof. Rivera</span></div>
+            <div class="checkout-row"><span class="checkout-label">Duration</span><span class="checkout-val">8 weeks · 4 sprints</span></div>
+            <div class="checkout-row"><span class="checkout-label">Team size</span><span class="checkout-val">3 members</span></div>
+            <div class="checkout-row"><span class="checkout-label">Mentor</span><span class="checkout-val">Industry mentor · async</span></div>
+            <div class="checkout-row"><span class="checkout-label">Time commitment</span><span class="checkout-val">6–8 hrs/week</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ STEP 3 — COMMIT AND JOIN ══ -->
+      <div id="ws-step3" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <div><h1 style="font-size:17px;font-weight:700;margin-bottom:2px">Commit and Join</h1><div style="font-size:12px;color:var(--text3)">Your role will be locked once you confirm. Complete all three sections and tick the agreements.</div></div>
+          <button class="btn-s" onclick="goStep(2)">← Back to Roles</button>
+        </div>
+        <div class="commit-layout">
+          <div>
+            <!-- Section A: Intro -->
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head"><h3>A — Introduce yourself to the team</h3></div>
+              <div class="card-body">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Tell your teammates why you chose this project and what skill you bring to the role.</div>
+                <textarea style="width:100%;border:1px solid var(--border);border-radius:var(--r);padding:9px;font-family:var(--font);font-size:13px;outline:none;resize:vertical;line-height:1.5;min-height:90px" placeholder="e.g. I chose this project because I want to ship a real AI product that helps students in the way I struggled in my freshman year. As PM, I'll own the decision log and keep the team accountable to milestones..." id="commit-intro"></textarea>
+              </div>
+            </div>
+            <!-- Section B: Skills -->
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head"><h3>B — Skills for your Canvas portfolio</h3><span style="font-size:11px;color:var(--text3)">These appear on your verified credential</span></div>
+              <div class="card-body">
+                <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Add or remove skills. Type and press Enter to add.</div>
+                <div class="skills-chip-editor" id="skills-editor" onclick="document.getElementById('skill-input').focus()">
+                  <div class="skill-tag" onclick="event.stopPropagation();removeSkill(this)">Product Strategy<span class="rm">×</span></div>
+                  <div class="skill-tag" onclick="event.stopPropagation();removeSkill(this)">User Research<span class="rm">×</span></div>
+                  <div class="skill-tag" onclick="event.stopPropagation();removeSkill(this)">Roadmapping<span class="rm">×</span></div>
+                  <div class="skill-tag" onclick="event.stopPropagation();removeSkill(this)">Decision Logging<span class="rm">×</span></div>
+                  <input id="skill-input" class="skill-input" placeholder="Add skill..." onkeydown="addSkill(event)">
+                </div>
+              </div>
+            </div>
+            <!-- Section C: Availability -->
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head"><h3>C — Your weekly availability</h3><span style="font-size:11px;color:var(--text3)">Click to toggle slots on / off</span></div>
+              <div class="card-body">
+                <div class="avail-grid" id="avail-grid">
+                  <!-- generated by JS -->
+                </div>
+              </div>
+            </div>
+            <!-- Agreements -->
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head"><h3>Agreements — all three required</h3></div>
+              <div class="card-body">
+                <div class="ck-row" onclick="toggleCk(0)">
+                  <div class="ck-box" id="ck0"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                  <div class="ck-label">I understand my role is locked at the point of joining and can only be changed with faculty approval.</div>
+                </div>
+                <div class="ck-row" onclick="toggleCk(1)">
+                  <div class="ck-box" id="ck1"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                  <div class="ck-label">I commit to completing all four milestone deliverables and documenting my decisions in the Canvas decision log.</div>
+                </div>
+                <div class="ck-row" onclick="toggleCk(2)">
+                  <div class="ck-box" id="ck2"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                  <div class="ck-label">I agree that my contribution activity, task completions, and peer ratings will be visible to my instructor and used in my Canvas-verified portfolio.</div>
+                </div>
+                <div style="margin-top:12px">
+                  <button class="btn-p" id="confirm-btn" onclick="confirmJoin()" style="width:100%;justify-content:center;padding:10px;font-size:14px;opacity:.4;cursor:not-allowed">Confirm and Join Project</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Right: Checkout summary -->
+          <div class="checkout-card" style="align-self:start">
+            <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px">Your Summary</div>
+            <div class="checkout-row"><span class="checkout-label">Project</span><span class="checkout-val" id="sum-proj">—</span></div>
+            <div class="checkout-row"><span class="checkout-label">Your role</span><span class="checkout-val" id="sum-role">—</span></div>
+            <div class="checkout-row"><span class="checkout-label">Instructor</span><span class="checkout-val">Prof. Rivera</span></div>
+            <div style="padding:6px 0;font-size:11px;font-weight:700;color:var(--text3);border-top:1px solid var(--bg);margin-top:4px;padding-top:8px">Your Teammates</div>
+            <div id="sum-teammates" style="font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:4px;margin-bottom:10px"></div>
+            <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px;border-top:1px solid var(--bg);padding-top:8px;margin-top:2px">Milestone Timeline</div>
+            <div class="milestone-timeline">
+              <div class="ml-item"><div class="ml-dot done"></div><div class="ml-text"><strong>M1 — Team Kick-off</strong>Roles locked · Brief reviewed</div></div>
+              <div class="ml-item"><div class="ml-dot"></div><div class="ml-text"><strong>M2 — Research and Design</strong>Personas · Wireframes</div></div>
+              <div class="ml-item"><div class="ml-dot"></div><div class="ml-text"><strong>M3 — Working Prototype</strong>API build · MVP demo</div></div>
+              <div class="ml-item"><div class="ml-dot"></div><div class="ml-text"><strong>M4 — Final Demo + Portfolio</strong>Shipped product · Verified credential</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ STEP 4 — PROJECT WORKSPACE ══ -->
+      <div id="ws-step4" style="display:none">
+        <!-- Role banner -->
+        <div class="role-banner" id="ws4-banner">
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:2px">Your locked role</div>
+            <div style="font-size:16px;font-weight:700" id="ws4-role-title">Product Manager</div>
+          </div>
+          <div class="role-banner-badge" id="ws4-proj-badge">AI-Powered Study Companion</div>
+          <div style="margin-left:auto;font-size:12px;color:rgba(255,255,255,0.7)">Sprint 2 of 4 · Team Nexus</div>
+        </div>
+
+        <div class="workspace-layout">
+          <div>
+            <!-- Kanban -->
+            <div class="card" style="margin-bottom:14px">
+              <div class="card-head"><h3>Sprint 2 — Task Board</h3><div style="display:flex;gap:6px"><span style="font-size:11px;color:var(--brand);font-weight:700">🔶 Orange = your tasks</span><span class="tag tag-blue">12 tasks</span></div></div>
+              <div class="card-body" style="padding:10px">
+                <div class="sprint-board">
+                  <div class="sprint-col">
+                    <div class="sprint-col-head">Backlog <span class="cnt">3</span></div>
+                    <div class="task-card pm mine" id="k-task-1" onclick="toast('Your task: Define onboarding flow v2 — move to In Progress when ready')">
+                      <div class="task-title">Define onboarding flow v2</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--brand-light);color:var(--brand-dark)">Yours · PM</span><div class="task-av" style="background:var(--blue)">AK</div></div>
+                    </div>
+                    <div class="task-card design" onclick="toast('Sofia\'s task: Wireframe mentor feedback UI')">
+                      <div class="task-title">Wireframe feedback collection UI</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--purple-light);color:var(--purple)">Design</span><div class="task-av" style="background:var(--purple)">SR</div></div>
+                    </div>
+                    <div class="task-card dev" onclick="toast('Marcus\'s task: Set up Firebase role-based auth')">
+                      <div class="task-title">Set up Firebase Auth roles</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--green-light);color:var(--green-dark)">Dev</span><div class="task-av" style="background:var(--green-dark)">MP</div></div>
+                    </div>
+                  </div>
+                  <div class="sprint-col">
+                    <div class="sprint-col-head">In Progress <span class="cnt">4</span></div>
+                    <div class="task-card pm mine" onclick="toast('Your task: Write M2 decision log — DUE TODAY')">
+                      <div class="task-title">Write Milestone 2 decision log</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--brand-light);color:var(--brand-dark)">Yours · PM</span><div class="task-av" style="background:var(--blue)">AK</div><span style="font-size:10px;color:var(--red);font-weight:700">Due today</span></div>
+                    </div>
+                    <div class="task-card design" onclick="toast('Sofia\'s task: High-fidelity dashboard mockups')">
+                      <div class="task-title">High-fidelity dashboard mockups</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--purple-light);color:var(--purple)">Design</span><div class="task-av" style="background:var(--purple)">SR</div></div>
+                    </div>
+                    <div class="task-card dev" onclick="toast('Marcus\'s task: Build project workspace component')">
+                      <div class="task-title">Build project workspace component</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--green-light);color:var(--green-dark)">Dev</span><div class="task-av" style="background:var(--green-dark)">MP</div></div>
+                    </div>
+                    <div class="task-card dev" onclick="toast('Marcus\'s task: Milestone submission API endpoint')">
+                      <div class="task-title">Milestone submission API endpoint</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--green-light);color:var(--green-dark)">Dev</span><div class="task-av" style="background:var(--teal)">JL</div></div>
+                    </div>
+                  </div>
+                  <div class="sprint-col">
+                    <div class="sprint-col-head">In Review <span class="cnt">2</span></div>
+                    <div class="task-card pm mine" onclick="toast('Your task: User journey map — awaiting faculty review')">
+                      <div class="task-title">User journey map — all 3 personas</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--brand-light);color:var(--brand-dark)">Yours · PM</span><span style="font-size:10px;color:var(--amber);font-weight:700">Faculty review</span></div>
+                    </div>
+                    <div class="task-card design" onclick="toast('Sofia\'s task: Brand identity — mentor approved')">
+                      <div class="task-title">Brand identity and color system</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--purple-light);color:var(--purple)">Design</span><div class="task-av" style="background:var(--purple)">SR</div></div>
+                    </div>
+                  </div>
+                  <div class="sprint-col">
+                    <div class="sprint-col-head">Done <span class="cnt">3</span></div>
+                    <div class="task-card pm mine" onclick="toast('Your completed task: Problem statement and user research')">
+                      <div class="task-title">Problem statement and user research</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--green-light);color:var(--green-dark)">✓ Done · Yours</span></div>
+                    </div>
+                    <div class="task-card design" onclick="toast('Done: 6 wireframes Sprint 1')">
+                      <div class="task-title">Wireframes — 6 core screens</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--green-light);color:var(--green-dark)">✓ Done</span></div>
+                    </div>
+                    <div class="task-card dev" onclick="toast('Done: Backend API scaffold')">
+                      <div class="task-title">Backend API scaffold</div>
+                      <div class="task-meta"><span class="task-tag" style="background:var(--green-light);color:var(--green-dark)">✓ Done</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Milestones -->
+            <div class="card">
+              <div class="card-head"><h3>Project Milestones</h3><span class="tag tag-blue">Sprint 2 Active</span></div>
+              <div class="card-body">
+                <div class="milestone-item" onclick="toast('Milestone 1 complete — team formed, roles locked, kick-off confirmed')">
+                  <div class="m-icon done"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+                  <div class="m-body"><div class="m-title">Milestone 1 — Team Formation and Kick-off</div><div class="m-sub">Roles locked · Brief reviewed · Commitment contracts signed</div></div>
+                  <span class="tag tag-green">Complete</span>
+                </div>
+                <div class="milestone-item" onclick="toast('Milestone 2 in progress — 68% complete')">
+                  <div class="m-icon active"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></div>
+                  <div class="m-body"><div class="m-title">Milestone 2 — Research, Personas and UX Design</div><div class="m-sub">Survey analysis · User personas · Journey maps · 6-screen wireframes</div><div class="prog-bar" style="margin-top:7px;width:100%"><div class="prog-fill" style="width:68%;background:var(--blue)"></div></div></div>
+                  <span class="tag tag-amber">68%</span>
+                </div>
+                <div class="milestone-item" onclick="toast('Milestone 3 upcoming — working prototype and backend APIs')">
+                  <div class="m-icon soon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></div>
+                  <div class="m-body"><div class="m-title">Milestone 3 — Working Prototype and Technical Build</div><div class="m-sub">Frontend prototype · API integration · Demo-ready product</div></div>
+                  <span style="font-size:11px;color:var(--text3);flex-shrink:0">Starts May 15</span>
+                </div>
+                <div class="milestone-item" onclick="toast('Milestone 4 — final demo and verified Canvas portfolio')">
+                  <div class="m-icon soon"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.36C18 2.98 16.06 1 13.64 1 12.2 1 11 1.7 10.22 2.78L9 4.5 7.78 2.78C7 1.7 5.8 1 4.36 1 1.94 1 0 2.98 0 5.47c0 .48.1.92.18 1.36H0v2h20v-2z"/></svg></div>
+                  <div class="m-body"><div class="m-title">Milestone 4 — Final Demo and Verified Canvas Portfolio</div><div class="m-sub">Shipped product · Faculty-verified artifacts · Recruiter-ready portfolio</div></div>
+                  <span style="font-size:11px;color:var(--text3);flex-shrink:0">Starts Jun 1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right sidebar -->
+          <div>
+            <!-- My tasks this sprint -->
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head" style="background:var(--brand-light)"><h3 style="color:var(--brand-dark)">My Tasks This Sprint</h3><span class="tag tag-brand">3 tasks</span></div>
+              <div class="card-body" style="padding:10px">
+                <div class="my-task urgent">
+                  <div style="flex:1"><div class="my-task-title">Write Milestone 2 decision log</div><div class="my-task-due" style="color:var(--red)">Due today · 11:59 PM</div></div>
+                  <svg style="width:14px;height:14px;fill:var(--red);flex-shrink:0" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                </div>
+                <div class="my-task soon">
+                  <div style="flex:1"><div class="my-task-title">User journey map — 3 personas</div><div class="my-task-due" style="color:#92400E">In faculty review · Due May 12</div></div>
+                  <svg style="width:14px;height:14px;fill:var(--amber);flex-shrink:0" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 5h-2v6l5.25 3.15.75-1.23-4.5-2.67V7h.5z"/></svg>
+                </div>
+                <div class="my-task ok">
+                  <div style="flex:1"><div class="my-task-title">Define onboarding flow v2</div><div class="my-task-due" style="color:var(--blue)">Due May 15 · In backlog</div></div>
+                  <svg style="width:14px;height:14px;fill:var(--blue);flex-shrink:0" viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+                </div>
+              </div>
+            </div>
+            <!-- Team -->
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head"><h3>Team Nexus</h3><span class="tag tag-green">All Active</span></div>
+              <div class="card-body" style="padding:10px 14px">
+                <div class="team-member">
+                  <div class="tm-av" style="background:linear-gradient(135deg,var(--blue),var(--purple))">AK</div>
+                  <div style="flex:1"><div class="tm-name" id="ws4-you-name">You — Anika Kumar</div><div class="tm-role" id="ws4-you-role">Product Manager · Role locked</div><div class="prog-bar" style="margin-top:4px"><div class="prog-fill" style="width:78%;background:var(--blue)"></div></div></div>
+                  <span class="tag tag-blue" style="font-size:10px;margin-left:6px">78%</span>
+                </div>
+                <div class="team-member">
+                  <div class="tm-av" style="background:linear-gradient(135deg,var(--purple),#9333EA)">SR</div>
+                  <div style="flex:1"><div class="tm-name">Sofia Reyes</div><div class="tm-role">UX Designer · Role locked</div><div class="prog-bar" style="margin-top:4px"><div class="prog-fill" style="width:65%;background:var(--purple)"></div></div></div>
+                  <span class="tag tag-purple" style="font-size:10px;margin-left:6px">65%</span>
+                </div>
+                <div class="team-member">
+                  <div class="tm-av" style="background:linear-gradient(135deg,var(--green-dark),var(--teal))">MP</div>
+                  <div style="flex:1"><div class="tm-name">Marcus Park</div><div class="tm-role">AI Developer · Role locked</div><div class="prog-bar" style="margin-top:4px"><div class="prog-fill" style="width:82%;background:var(--green-dark)"></div></div></div>
+                  <span class="tag tag-green" style="font-size:10px;margin-left:6px">82%</span>
+                </div>
+              </div>
+            </div>
+            <!-- Instructor feedback -->
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head"><h3>Instructor Feedback</h3><span class="tag tag-amber">2 new</span></div>
+              <div class="card-body" style="padding:10px">
+                <div style="background:var(--amber-light);border-radius:var(--r);padding:10px;margin-bottom:7px;border-left:3px solid var(--amber)">
+                  <div style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:3px">Milestone 2 — Industry Mentor Review</div>
+                  <div style="font-size:12px;color:var(--text2);line-height:1.5">Strong problem definition. Decision log needs more trade-off reasoning. Add: "We considered 4 roles but chose 3 because..."</div>
+                  <div style="font-size:10px;color:var(--text3);margin-top:5px">Priya Sharma, Senior PM · Responded within 48h</div>
+                </div>
+                <div style="background:var(--green-light);border-radius:var(--r);padding:10px;border-left:3px solid var(--green-dark)">
+                  <div style="font-size:11px;font-weight:700;color:var(--green-dark);margin-bottom:3px">Milestone 1 — Faculty Verification</div>
+                  <div style="font-size:12px;color:var(--text2);line-height:1.5">Excellent team formation. Role locks in place. Ready to proceed to M2.</div>
+                  <div style="font-size:10px;color:var(--text3);margin-top:5px">Prof. Rivera, SJSU · Canvas-verified</div>
+                </div>
+              </div>
+            </div>
+            <!-- Resources -->
+            <div class="card">
+              <div class="card-head"><h3>Course Resources</h3></div>
+              <div class="card-body" style="padding:10px">
+                <div style="display:flex;flex-direction:column;gap:5px">
+                  <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border-radius:var(--r);cursor:pointer" onclick="toast('Opening: Product Brief — AI Study Companion v3.0')"><svg style="width:13px;height:13px;fill:var(--red);flex-shrink:0" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg><span style="font-size:12px;color:var(--blue)">Product Brief v3.0.pdf</span></div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border-radius:var(--r);cursor:pointer" onclick="toast('Opening: Survey data — 5,582 responses')"><svg style="width:13px;height:13px;fill:var(--green-dark);flex-shrink:0" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg><span style="font-size:12px;color:var(--blue)">Survey Data — 5,582 responses.xlsx</span></div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border-radius:var(--r);cursor:pointer" onclick="toast('Opening: Figma — UX Design System v2')"><svg style="width:13px;height:13px;fill:var(--purple);flex-shrink:0" viewBox="0 0 24 24"><path d="M9 3c-1.1 0-2 .9-2 2s.9 2 2 2h2V3H9z"/></svg><span style="font-size:12px;color:var(--blue)">Figma — Design System v2</span></div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg);border-radius:var(--r);cursor:pointer" onclick="toast('Opening: GitHub — canvas-execution-hub (Node/Express/Firebase)')"><svg style="width:13px;height:13px;fill:var(--text);flex-shrink:0" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span style="font-size:12px;color:var(--blue)">GitHub — canvas-execution-hub</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── VERIFIED PORTFOLIO ── -->
+  <div id="pane-portfolio" class="pane">
+    <div class="page-wrap">
+
+      <div class="portfolio-hero">
+        <div class="ph-top">
+          <div class="ph-avatar">AK</div>
+          <div class="ph-info">
+            <h1>Anika Kumar</h1>
+            <div class="ph-sub">Product Manager &middot; SJSU Computer Science &middot; Class of 2026</div>
+            <div class="ph-badges">
+              <span class="ph-badge verified">&check; Canvas Verified</span>
+              <span class="ph-badge shipped">&#x2B21; Product Shipped</span>
+              <span class="ph-badge">Cross-functional Team</span>
+              <span class="ph-badge">Canvas Execution Hub &middot; Spring 2026</span>
+            </div>
+          </div>
+          <button class="btn-p" style="margin-left:auto;flex-shrink:0" onclick="toast('Portfolio link copied: canvas.instructure.com/portfolio/anika-kumar')">Share Portfolio</button>
+        </div>
+        <div class="ph-stats">
+          <div class="ph-stat"><div class="ph-stat-val">2</div><div class="ph-stat-label">Shipped Projects</div></div>
+          <div class="ph-stat"><div class="ph-stat-val">4</div><div class="ph-stat-label">Milestones Done</div></div>
+          <div class="ph-stat"><div class="ph-stat-val">PM</div><div class="ph-stat-label">Verified Role</div></div>
+          <div class="ph-stat"><div class="ph-stat-val">12</div><div class="ph-stat-label">Decisions Logged</div></div>
+        </div>
+      </div>
+
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:7px">
+        <svg style="width:15px;height:15px;fill:var(--purple)" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        Canvas-Verified Credentials
+      </h2>
+      <div class="cred-card">
+        <div class="cred-top">
+          <div class="cred-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg></div>
+          <div class="cred-body"><h4>Product Execution &mdash; AI Study Companion</h4><p>Canvas-verified project completion &middot; Cross-functional team &middot; Shipped product &middot; Decision log documented</p></div>
+          <div class="cred-verify"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Canvas Verified</div>
+        </div>
+        <div class="cred-details">
+          <div class="cred-detail"><div class="cred-detail-val">Product Manager</div><div class="cred-detail-label">Role locked at formation</div></div>
+          <div class="cred-detail"><div class="cred-detail-val">4 of 4</div><div class="cred-detail-label">Milestones completed</div></div>
+          <div class="cred-detail"><div class="cred-detail-val">Prof. Rivera &middot; SJSU</div><div class="cred-detail-label">Faculty verified</div></div>
+        </div>
+      </div>
+      <div class="cred-card" style="margin-top:8px;background:linear-gradient(135deg,#0f2027,#0D9488 120%)">
+        <div class="cred-top">
+          <div class="cred-icon" style="background:rgba(13,148,136,0.3);border-color:rgba(13,148,136,0.5)"><svg viewBox="0 0 24 24" style="fill:#5FFFEE"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg></div>
+          <div class="cred-body"><h4>Research Synthesis &mdash; 5,582 Respondent Study</h4><p>Led survey design, stakeholder analysis, and cross-group insight extraction across 3 user groups</p></div>
+          <div class="cred-verify" style="color:#5FFFEE;border-color:rgba(13,148,136,0.5)"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Activity Logged</div>
+        </div>
+        <div class="cred-details">
+          <div class="cred-detail"><div class="cred-detail-val">3 Groups</div><div class="cred-detail-label">Students &middot; Faculty &middot; Recruiters</div></div>
+          <div class="cred-detail"><div class="cred-detail-val">5,582</div><div class="cred-detail-label">Survey responses collected</div></div>
+          <div class="cred-detail"><div class="cred-detail-val">Validated</div><div class="cred-detail-label">Cross-stakeholder alignment</div></div>
+        </div>
+      </div>
+
+      <h2 style="font-size:14px;font-weight:700;margin:16px 0 10px;display:flex;align-items:center;gap:7px">
+        <svg style="width:15px;height:15px;fill:var(--blue)" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+        Project Artifacts
+      </h2>
+      <div class="artifact-grid">
+        <div class="artifact-card" onclick="toast('Opening: AI Study Companion &mdash; Working Product Demo')">
+          <div class="artifact-banner" style="background:linear-gradient(135deg,#1a1a2e,#0f3460)"><span>&#x1F916;</span><div class="verified-stamp"><svg style="width:8px;height:8px;fill:white" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Shipped</div></div>
+          <div class="artifact-body"><div class="artifact-title">AI Study Companion &mdash; Working Product</div><div class="artifact-desc">Shipped MVP with user onboarding, topic Q&amp;A, and progress tracking. Built in 3-person cross-functional team over 2 sprints.</div><div class="artifact-meta"><span class="tag tag-blue">PM Lead</span><span class="tag tag-green">Shipped v1.0</span><span class="tag tag-purple">3-person team</span></div></div>
+        </div>
+        <div class="artifact-card" onclick="toast('Opening: Product Strategy Document &mdash; 56 pages')">
+          <div class="artifact-banner" style="background:linear-gradient(135deg,#0f2027,#203a43)"><span>&#x1F4CB;</span><div class="verified-stamp" style="background:rgba(7,112,163,0.9)"><svg style="width:8px;height:8px;fill:white" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Documented</div></div>
+          <div class="artifact-body"><div class="artifact-title">Complete Product Strategy Document</div><div class="artifact-desc">56-page strategy covering problem definition, research, personas, architecture, interaction design, and go-to-market approach.</div><div class="artifact-meta"><span class="tag tag-blue">PM Authored</span><span class="tag tag-brand">March 2026</span></div></div>
+        </div>
+        <div class="artifact-card" onclick="toast('Opening: Figma &mdash; UX Design System')">
+          <div class="artifact-banner" style="background:linear-gradient(135deg,#4C1D95,#7C3AED)"><span>&#x1F3A8;</span><div class="verified-stamp" style="background:rgba(124,58,237,0.9)"><svg style="width:8px;height:8px;fill:white" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Reviewed</div></div>
+          <div class="artifact-body"><div class="artifact-title">UX Design System and Wireframes</div><div class="artifact-desc">6-screen wireframe package, high-fidelity mockups, and reusable component library for 3 distinct user roles.</div><div class="artifact-meta"><span class="tag tag-purple">Design Collab</span><span class="tag tag-teal">Accessibility</span></div></div>
+        </div>
+        <div class="artifact-card" onclick="toast('Opening: Research Report &mdash; 5,582 responses')">
+          <div class="artifact-banner" style="background:linear-gradient(135deg,#007A12,#0D9488)"><span>&#x1F4CA;</span><div class="verified-stamp" style="background:rgba(0,122,18,0.9)"><svg style="width:8px;height:8px;fill:white" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Data-backed</div></div>
+          <div class="artifact-body"><div class="artifact-title">Research Report &mdash; 5,582 Responses</div><div class="artifact-desc">Large-scale survey across students (3,801), faculty (631), and recruiters (1,150) validating the execution gap hypothesis.</div><div class="artifact-meta"><span class="tag tag-green">Primary Research</span><span class="tag tag-blue">Validated</span></div></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="evidence-box">
+          <h3><svg viewBox="0 0 24 24" style="fill:var(--blue)"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>Decision Log &mdash; Canvas-Logged</h3>
+          <div class="decision-item"><h4>3-role team model over 4-role model</h4><p>PM + Designer + Developer (3 roles) instead of adding a Data lead &mdash; early MVP requires tight execution. A 4th role adds coordination overhead before validating the core product loop.</p><div class="d-meta">Sprint 1 &middot; Anika Kumar &middot; Logged May 2, 2026</div></div>
+          <div class="decision-item"><h4>Firebase over PostgreSQL for MVP</h4><p>Firebase provides flexible document storage and rapid iteration for MVP. Migration to relational DB planned at 500+ active users when query complexity justifies it.</p><div class="d-meta">Sprint 1 &middot; Marcus Park &middot; Logged May 5, 2026</div></div>
+          <div class="decision-item"><h4>Plain language over Agile jargon in onboarding</h4><p>Research shows jargon-heavy onboarding increases drop-off for non-CS users. Replaced "sprint" with "work phase" and "MVP" with "first version" in all student-facing copy.</p><div class="d-meta">Sprint 2 &middot; Anika Kumar &middot; Logged May 9, 2026</div></div>
+        </div>
+        <div class="evidence-box">
+          <h3><svg viewBox="0 0 24 24" style="fill:var(--green-dark)"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>Contribution Activity</h3>
+          <div style="display:flex;gap:3px;align-items:flex-end;height:64px;margin-bottom:5px">
+            <div style="flex:1;background:var(--blue-light);border-radius:2px 2px 0 0;height:40%;cursor:pointer" onclick="toast('Week 1: 3 tasks')"></div>
+            <div style="flex:1;background:var(--blue-light);border-radius:2px 2px 0 0;height:60%;cursor:pointer" onclick="toast('Week 2: 5 tasks')"></div>
+            <div style="flex:1;background:var(--blue);border-radius:2px 2px 0 0;height:80%;cursor:pointer" onclick="toast('Week 3: 7 tasks')"></div>
+            <div style="flex:1;background:var(--blue-light);border-radius:2px 2px 0 0;height:55%;cursor:pointer" onclick="toast('Week 4: 4 tasks, milestone review')"></div>
+            <div style="flex:1;background:var(--blue);border-radius:2px 2px 0 0;height:90%;cursor:pointer" onclick="toast('Week 5: 8 tasks &mdash; sprint peak')"></div>
+            <div style="flex:1;background:var(--bg);border-radius:2px 2px 0 0;height:20%;cursor:pointer" onclick="toast('Week 6: In progress')"></div>
+          </div>
+          <div style="display:flex;gap:2px;margin-bottom:12px">
+            <div style="flex:1;font-size:9px;text-align:center;color:var(--text3)">W1</div><div style="flex:1;font-size:9px;text-align:center;color:var(--text3)">W2</div><div style="flex:1;font-size:9px;text-align:center;color:var(--text3)">W3</div><div style="flex:1;font-size:9px;text-align:center;color:var(--text3)">W4</div><div style="flex:1;font-size:9px;text-align:center;color:var(--text3)">W5</div><div style="flex:1;font-size:9px;text-align:center;color:var(--text3)">W6</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+            <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:20px;font-weight:900;color:var(--blue)">27</div><div style="font-size:10px;color:var(--text3)">Tasks completed</div></div>
+            <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:20px;font-weight:900;color:var(--green-dark)">12</div><div style="font-size:10px;color:var(--text3)">Decisions logged</div></div>
+            <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:20px;font-weight:900;color:var(--purple)">6</div><div style="font-size:10px;color:var(--text3)">Deliverables submitted</div></div>
+            <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:20px;font-weight:900;color:var(--brand)">100%</div><div style="font-size:10px;color:var(--text3)">Commitments honoured</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FACULTY DASHBOARD ── -->
+  <div id="pane-faculty" class="pane">
+    <div class="page-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div><h1 style="font-size:17px;font-weight:700">Faculty Oversight Dashboard</h1><div style="font-size:12px;color:var(--text3)">Prof. Rivera · Canvas Execution Hub · CS 247 · 6 teams · 18 students · Spring 2026</div></div>
+        <div style="display:flex;gap:8px"><button class="btn-s" onclick="toast('Cohort progress report exported')">Export Report</button><button class="btn-p" onclick="openModal()">Post Announcement</button></div>
+      </div>
+
+      <div class="faculty-layout">
+        <div>
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-head"><h3>All Teams — Sprint 2 Progress</h3><span class="tag tag-blue">6 teams active</span></div>
+            <div class="card-body">
+              <div class="tp-item" onclick="toast('Team Nexus — full workspace')">
+                <div class="tp-top"><span class="tp-name">Team Nexus</span><span class="tp-status" style="background:var(--green-light);color:var(--green-dark)">On Track</span></div>
+                <div class="tp-avs"><div class="tp-av" style="background:var(--blue)">AK</div><div class="tp-av" style="background:var(--purple)">SR</div><div class="tp-av" style="background:var(--green-dark)">MP</div></div>
+                <div class="tp-row"><span class="tp-rl">Milestone 2</span><div class="tp-bar"><div class="tp-fill" style="width:68%;background:var(--blue)"></div></div><span class="tp-pct" style="color:var(--blue)">68%</span></div>
+                <div class="tp-row"><span class="tp-rl">Tasks</span><div class="tp-bar"><div class="tp-fill" style="width:75%;background:var(--green-dark)"></div></div><span class="tp-pct" style="color:var(--green-dark)">9/12</span></div>
+              </div>
+              <div class="tp-item" onclick="toast('Team Spark — needs check-in, risk flagged')">
+                <div class="tp-top"><span class="tp-name">Team Spark</span><span class="tp-status" style="background:var(--amber-light);color:#92400E">Needs Check-in</span></div>
+                <div class="tp-avs"><div class="tp-av" style="background:var(--amber)">DL</div><div class="tp-av" style="background:var(--teal)">PR</div><div class="tp-av" style="background:var(--brand)">YK</div></div>
+                <div class="tp-row"><span class="tp-rl">Milestone 2</span><div class="tp-bar"><div class="tp-fill" style="width:32%;background:var(--amber)"></div></div><span class="tp-pct" style="color:var(--amber)">32%</span></div>
+                <div class="tp-row"><span class="tp-rl">Tasks</span><div class="tp-bar"><div class="tp-fill" style="width:33%;background:var(--amber)"></div></div><span class="tp-pct" style="color:var(--amber)">4/12</span></div>
+              </div>
+              <div class="tp-item" onclick="toast('Team Atlas — ahead of schedule')">
+                <div class="tp-top"><span class="tp-name">Team Atlas</span><span class="tp-status" style="background:var(--green-light);color:var(--green-dark)">Ahead</span></div>
+                <div class="tp-avs"><div class="tp-av" style="background:var(--blue)">JM</div><div class="tp-av" style="background:var(--purple)">LN</div><div class="tp-av" style="background:var(--green-dark)">OS</div></div>
+                <div class="tp-row"><span class="tp-rl">Milestone 2</span><div class="tp-bar"><div class="tp-fill" style="width:88%;background:var(--green-dark)"></div></div><span class="tp-pct" style="color:var(--green-dark)">88%</span></div>
+                <div class="tp-row"><span class="tp-rl">Tasks</span><div class="tp-bar"><div class="tp-fill" style="width:91%;background:var(--green-dark)"></div></div><span class="tp-pct" style="color:var(--green-dark)">11/12</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Evaluation Rubric — Milestone 2</h3><button class="btn-s" style="font-size:11px;padding:4px 8px" onclick="toast('Grades exported for all teams')">Export Grades</button></div>
+            <div class="card-body" style="padding:0">
+              <table class="rubric-table">
+                <thead><tr><th>Criterion</th><th>Team Nexus</th><th>Team Atlas</th><th>Team Spark</th></tr></thead>
+                <tbody>
+                  <tr><td>Problem Definition Clarity</td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">9/10</div></td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">10/10</div></td><td><div class="sc" style="background:var(--amber-light);color:#92400E">6/10</div></td></tr>
+                  <tr><td>User Research Quality</td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">8/10</div></td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">9/10</div></td><td><div class="sc" style="background:var(--red-light);color:var(--red)">5/10</div></td></tr>
+                  <tr><td>Decision Log Completeness</td><td><div class="sc" style="background:var(--blue-light);color:var(--blue)">7/10</div></td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">9/10</div></td><td><div class="sc" style="background:var(--amber-light);color:#92400E">6/10</div></td></tr>
+                  <tr><td>Team Collaboration (Peer Review)</td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">9/10</div></td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">8/10</div></td><td><div class="sc" style="background:var(--amber-light);color:#92400E">6/10</div></td></tr>
+                  <tr><td>Wireframe or Prototype Quality</td><td><div class="sc" style="background:var(--blue-light);color:var(--blue)">8/10</div></td><td><div class="sc" style="background:var(--green-light);color:var(--green-dark)">9/10</div></td><td><div class="sc" style="background:var(--amber-light);color:#92400E">—</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-head"><h3>At-Risk Signals</h3><span class="tag tag-red">2 alerts</span></div>
+            <div class="card-body" style="padding:10px;display:flex;flex-direction:column;gap:7px">
+              <div style="background:var(--red-light);border-radius:var(--r);padding:10px;border-left:3px solid var(--red)">
+                <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:3px">Team Spark — Low engagement</div>
+                <div style="font-size:12px;color:var(--text2)">2 members inactive 48h+. Milestone 2 deadline in 5 days. Decision log empty.</div>
+                <button class="btn-s" style="font-size:11px;padding:3px 8px;margin-top:6px" onclick="toast('Check-in message sent to Team Spark')">Send Check-in</button>
+              </div>
+              <div style="background:var(--amber-light);border-radius:var(--r);padding:10px;border-left:3px solid var(--amber)">
+                <div style="font-size:11px;font-weight:700;color:#92400E;margin-bottom:3px">Team Nexus — Decision log gap</div>
+                <div style="font-size:12px;color:var(--text2)">On track overall, but 3 decisions taken without documentation. Mentor flagged this.</div>
+                <button class="btn-s" style="font-size:11px;padding:3px 8px;margin-top:6px" onclick="toast('Reminder sent to PM — Anika Kumar')">Remind PM</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-head"><h3>Cohort Overview</h3></div>
+            <div class="card-body" style="padding:10px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+                <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:22px;font-weight:900;color:var(--green-dark)">83%</div><div style="font-size:10px;color:var(--text3)">Completion rate M1</div></div>
+                <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:22px;font-weight:900;color:var(--blue)">5 of 6</div><div style="font-size:10px;color:var(--text3)">Teams on track M2</div></div>
+                <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:22px;font-weight:900;color:var(--purple)">18</div><div style="font-size:10px;color:var(--text3)">Active students</div></div>
+                <div style="text-align:center;padding:9px;background:var(--bg);border-radius:var(--r)"><div style="font-size:22px;font-weight:900;color:var(--brand)">0</div><div style="font-size:10px;color:var(--text3)">Team dropouts (avg 4.2)</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Quick Actions</h3></div>
+            <div class="card-body" style="padding:10px;display:flex;flex-direction:column;gap:5px">
+              <button class="btn-s" style="width:100%;justify-content:flex-start;gap:7px;font-size:12px" onclick="toast('Milestone 3 rubric template created')"><svg style="width:13px;height:13px;fill:var(--blue)" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg>Set up Milestone 3 Rubric</button>
+              <button class="btn-s" style="width:100%;justify-content:flex-start;gap:7px;font-size:12px" onclick="toast('Feedback distributed to all 6 teams')"><svg style="width:13px;height:13px;fill:var(--brand)" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>Distribute M2 Feedback</button>
+              <button class="btn-s" style="width:100%;justify-content:flex-start;gap:7px;font-size:12px" onclick="toast('Portfolio verification — 3 teams ready, 3 pending')"><svg style="width:13px;height:13px;fill:var(--green-dark)" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>Verify Completed Portfolios</button>
+              <button class="btn-s" style="width:100%;justify-content:flex-start;gap:7px;font-size:12px" onclick="toast('Pilot Outcomes Report exported — ready for institutional review')"><svg style="width:13px;height:13px;fill:var(--purple)" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>Export Pilot Outcomes Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUCCESS METRICS ── -->
+  <div id="pane-metrics" class="pane">
+    <div class="page-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div><h1 style="font-size:17px;font-weight:700">Success Metrics for Canvas Execution Hub</h1><div style="font-size:12px;color:var(--text3)">If Canvas adds these features — here is exactly how success would be measured</div></div>
+        <span class="tag tag-blue">Proposed KPIs</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card" style="border-top:3px solid var(--blue)">
+          <div class="kpi-val" style="color:var(--blue)">80%+</div>
+          <div class="kpi-label">Project completion rate per cohort — versus 13.5% today</div>
+          <div class="kpi-target" style="color:var(--text3)">Primary student success KPI</div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--green-dark)">
+          <div class="kpi-val" style="color:var(--green-dark)">100%</div>
+          <div class="kpi-label">Verified portfolio rate — every completed project becomes recruiter-ready</div>
+          <div class="kpi-target" style="color:var(--text3)">Core Canvas differentiator</div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--purple)">
+          <div class="kpi-val" style="color:var(--purple)">70%+</div>
+          <div class="kpi-label">Faculty repeat usage — professors who re-run Canvas Execution Hub next term</div>
+          <div class="kpi-target" style="color:var(--text3)">Institutional stickiness signal</div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--brand)">
+          <div class="kpi-val" style="color:var(--brand)">+35%</div>
+          <div class="kpi-label">Canvas DAU lift — students opening Canvas daily for coordination, not just deadlines</div>
+          <div class="kpi-target" style="color:var(--text3)">Platform engagement KPI</div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--teal)">
+          <div class="kpi-val" style="color:var(--teal)">30%+</div>
+          <div class="kpi-label">Recruiter contact rate after viewing a Canvas-verified portfolio</div>
+          <div class="kpi-target" style="color:var(--text3)">External hiring value signal</div>
+        </div>
+        <div class="kpi-card" style="border-top:3px solid var(--amber)">
+          <div class="kpi-val" style="color:var(--amber)">14 days</div>
+          <div class="kpi-label">Time to first demo — join project to shipping something tangible inside Canvas</div>
+          <div class="kpi-target" style="color:var(--text3)">Activation quality benchmark</div>
+        </div>
+      </div>
+
+      <!-- Phase rollout -->
+      <h2 style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px">Proposed Feature Rollout Phases</h2>
+      <div class="phase-row">
+        <div class="phase-card done">
+          <div class="phase-label">Phase 1 · Q3 2025</div>
+          <div class="phase-title">Foundation</div>
+          <div class="phase-items">
+            <div class="phase-item">Team formation tool inside Canvas</div>
+            <div class="phase-item">Role-based project workspace</div>
+            <div class="phase-item">Milestone and task board</div>
+            <div class="phase-item">Pilot with 3 SJSU courses</div>
+          </div>
+          <div style="margin-top:8px"><span class="tag tag-green" style="font-size:10px">Phase Complete</span></div>
+        </div>
+        <div class="phase-card current">
+          <div class="phase-label">Phase 2 · Q4 2025</div>
+          <div class="phase-title">Engagement</div>
+          <div class="phase-items">
+            <div class="phase-item">Decision log and contribution tracking</div>
+            <div class="phase-item">Faculty rubric and evaluation tools</div>
+            <div class="phase-item">Mentor feedback workflows</div>
+            <div class="phase-item">At-risk student detection</div>
+          </div>
+          <div style="margin-top:8px"><span class="tag tag-blue" style="font-size:10px">Active — Spring 2026</span></div>
+        </div>
+        <div class="phase-card">
+          <div class="phase-label">Phase 3 · Q2 2026</div>
+          <div class="phase-title">Verified Portfolio</div>
+          <div class="phase-items">
+            <div class="phase-item">Faculty-verified portfolio generation</div>
+            <div class="phase-item">Public portfolio sharing link</div>
+            <div class="phase-item">Recruiter-facing portfolio view</div>
+            <div class="phase-item">Canvas Plus tier feature</div>
+          </div>
+          <div style="margin-top:8px"><span class="tag tag-amber" style="font-size:10px">Starts Month 7</span></div>
+        </div>
+        <div class="phase-card">
+          <div class="phase-label">Phase 4 · 2026–2027</div>
+          <div class="phase-title">Scale</div>
+          <div class="phase-items">
+            <div class="phase-item">CSU and national university rollout</div>
+            <div class="phase-item">Enterprise and recruiter access tier</div>
+            <div class="phase-item">AI-powered project recommendations</div>
+            <div class="phase-item">Industry mentor integration</div>
+          </div>
+          <div style="margin-top:8px"><span class="tag tag-purple" style="font-size:10px">Future</span></div>
+        </div>
+      </div>
+
+      <!-- Revenue table -->
+      <div class="card">
+        <div class="card-head"><h3>Revenue Impact for Instructure</h3></div>
+        <div class="card-body" style="padding:0">
+          <table class="rubric-table">
+            <thead><tr><th>Revenue Stream</th><th>Customer</th><th>Pricing</th><th>Phase</th><th>Year 1 Potential</th></tr></thead>
+            <tbody>
+              <tr style="background:rgba(7,112,163,0.04)"><td style="font-weight:700;color:var(--blue)">Canvas Plus — Execution Hub Add-on</td><td>University dept</td><td>$3K–$5K per course</td><td>Phase 3</td><td>$9K–$25K ARR</td></tr>
+              <tr><td style="font-weight:700">Department Program License</td><td>Dept chair</td><td>$20K–$60K per year</td><td>Phase 3–4</td><td>$40K–$120K ARR</td></tr>
+              <tr><td style="font-weight:700">Student Portfolio Premium</td><td>Individual student</td><td>$19/month or $99 one-time</td><td>Phase 3</td><td>$15K–$50K ARR</td></tr>
+              <tr><td style="font-weight:700">Recruiter Portfolio Access</td><td>Hiring teams</td><td>$200–$500 per seat/year</td><td>Phase 4</td><td>$50K–$200K ARR</td></tr>
+              <tr><td style="font-weight:700">Institutional NRR Lift</td><td>All Canvas customers</td><td>Renewal rate uplift</td><td>All phases</td><td>+3 percentage points</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── COMPETITIVE LANDSCAPE ── -->
+  <div id="pane-competitive" class="pane">
+    <div class="page-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div><h1 style="font-size:17px;font-weight:700">Competitive Landscape</h1><div style="font-size:12px;color:var(--text3)">Why Canvas with Execution Hub occupies a position no other platform can claim</div></div>
+        <span class="tag tag-blue">Canvas uncontested at intersection</span>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-head"><h3>Feature Comparison Matrix</h3><div style="font-size:11px;color:var(--text3)">✅ Strong &nbsp; ⚠️ Partial &nbsp; ❌ Not supported</div></div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="comp-table">
+            <thead>
+              <tr><th>Platform</th><th>Cross-functional teams</th><th>Faculty oversight</th><th>Verified portfolio</th><th>Milestone workflow</th><th>Institutional fit</th><th>Decision log</th><th>Active 2026</th></tr>
+            </thead>
+            <tbody>
+              <tr class="canvas-row">
+                <td><span class="canvas-pill">Canvas + Execution Hub</span></td>
+                <td class="comp-icon">✅</td><td class="comp-icon">✅</td><td class="comp-icon">✅</td><td class="comp-icon">✅</td><td class="comp-icon">✅</td><td class="comp-icon">✅</td><td class="comp-icon">✅</td>
+              </tr>
+              <tr>
+                <td class="pname">Canvas (current — without Execution Hub)</td>
+                <td class="comp-icon">⚠️</td><td class="comp-icon">⚠️</td><td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">✅</td><td class="comp-icon">❌</td><td class="comp-icon">✅</td>
+              </tr>
+              <tr>
+                <td class="pname">Coursera / Udemy / LinkedIn Learning</td>
+                <td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">⚠️</td><td class="comp-icon">❌</td><td class="comp-icon">✅</td>
+              </tr>
+              <tr>
+                <td class="pname">GitHub Education</td>
+                <td class="comp-icon">❌</td><td class="comp-icon">⚠️</td><td class="comp-icon">⚠️</td><td class="comp-icon">❌</td><td class="comp-icon">⚠️</td><td class="comp-icon">❌</td><td class="comp-icon">✅</td>
+              </tr>
+              <tr>
+                <td class="pname">Headstarter AI Fellowship</td>
+                <td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">⚠️</td><td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">⚠️</td>
+              </tr>
+              <tr>
+                <td class="pname">Microsoft Teams for Education</td>
+                <td class="comp-icon">⚠️</td><td class="comp-icon">⚠️</td><td class="comp-icon">❌</td><td class="comp-icon">❌</td><td class="comp-icon">⚠️</td><td class="comp-icon">❌</td><td class="comp-icon">✅</td>
+              </tr>
+              <tr>
+                <td class="pname" style="color:var(--text3)">Buildspace Nights and Weekends (shut down)</td>
+                <td class="comp-icon" style="opacity:.5">⚠️</td><td class="comp-icon" style="opacity:.5">❌</td><td class="comp-icon" style="opacity:.5">❌</td><td class="comp-icon" style="opacity:.5">⚠️</td><td class="comp-icon" style="opacity:.5">❌</td><td class="comp-icon" style="opacity:.5">❌</td>
+                <td class="comp-icon"><span class="tag tag-red" style="font-size:10px">Closed Aug 2024</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Why Canvas wins -->
+      <div style="background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:var(--r-lg);padding:24px;color:white">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:6px">Why Canvas is the only platform that can win here</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:14px">The intersection of three things no competitor currently combines</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+          <div style="background:rgba(255,255,255,0.06);border-radius:var(--r);padding:14px;text-align:center">
+            <div style="font-size:24px;margin-bottom:6px">🏗️</div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px">Canvas already has the course content</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.5)">The assignments, deadlines, rubrics, and faculty relationships that make execution meaningful are already inside Canvas. No other platform can replicate this without starting over.</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.06);border-radius:var(--r);padding:14px;text-align:center">
+            <div style="font-size:24px;margin-bottom:6px">🎓</div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px">Canvas already has the faculty trust</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.5)">Verified portfolios carry weight only when a trusted educator attest to them. Canvas faculty credibility is already established across 6,000 institutions — no new relationship required.</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.06);border-radius:var(--r);padding:14px;text-align:center">
+            <div style="font-size:24px;margin-bottom:6px">✅</div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px">Canvas already has the student daily habit</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.5)">Students already open Canvas for deadlines. Adding execution tools here closes the gap where students currently leave Canvas and go to Discord, WhatsApp, and Google Calendar.</div>
+          </div>
+        </div>
+        <div style="background:rgba(0,172,24,0.1);border:1px solid rgba(0,172,24,0.3);border-radius:var(--r);padding:12px;font-size:13px;color:#5EFFA3">
+          <strong>This is not a new product.</strong> This is Canvas becoming what students, faculty, and employers already need it to be. Every piece — the course content, the faculty, the student base, the institutional trust — is already there. The Execution Hub turns Canvas from a platform students open before deadlines into the platform they build things on every day.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL -->
+<div class="overlay" id="modal-main">
+  <div class="modal">
+    <div class="modal-head"><h3>Post Announcement to All Teams</h3><button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+    <div class="modal-body">
+      <label class="form-label">To</label>
+      <input class="form-input" type="text" value="All 6 Teams — Canvas Execution Hub · CS 247">
+      <label class="form-label">Announcement</label>
+      <textarea class="form-input" rows="5" placeholder="Write your announcement to all teams..."></textarea>
+      <div style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="ack" checked style="cursor:pointer"><label for="ack" style="font-size:13px;cursor:pointer">Require team confirmation receipt</label></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-s" onclick="closeModal()">Cancel</button>
+      <button class="btn-p" onclick="closeModal();toast('Announcement posted — receipt tracking active for all 6 teams')">Post to All Teams</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg><span id="toast-msg"></span></div>
+
+<script>
+// ── PANE NAVIGATION ──────────────────────────────────────
+const PANES={research:'Why Canvas Needs This',workspace:'Project Workspace — Browse Projects',portfolio:'Verified Portfolio',faculty:'Faculty Oversight Dashboard',metrics:'Success Metrics',competitive:'Competitive Landscape'};
+const GI={research:'gi-research',workspace:'gi-workspace',portfolio:'gi-portfolio',faculty:'gi-faculty',metrics:'gi-metrics',competitive:'gi-competitive'};
+const CI={research:'ci-research',workspace:'ci-workspace',portfolio:'ci-portfolio',faculty:'ci-faculty',metrics:'ci-metrics',competitive:'ci-competitive'};
+
+function go(id){
+  document.querySelectorAll('.pane').forEach(p=>{p.style.display='none';p.classList.remove('active')});
+  const el=document.getElementById('pane-'+id);
+  if(!el)return;
+  el.style.display='block';el.classList.add('active');
+  document.getElementById('tb-curr').textContent=PANES[id]||id;
+  document.querySelectorAll('.gi').forEach(g=>g.classList.remove('active'));
+  const gi=document.getElementById(GI[id]);if(gi)gi.classList.add('active');
+  document.querySelectorAll('.ci').forEach(c=>c.classList.remove('active'));
+  const ci=document.getElementById(CI[id]);if(ci)ci.classList.add('active');
+}
+
+// ── 4-STEP WORKSPACE STATE ────────────────────────────────
+const PROJ_DATA=[
+  {name:'AI-Powered Study Companion',domain:'AI/ML',filled:{pm:'Anika K.',ux:'Sofia R.',dev:null}},
+  {name:'Campus Carbon Tracker',domain:'Sustainability',filled:{pm:null,ux:null,dev:'James L.'}},
+  {name:'Mental Wellness Check-in App',domain:'HealthTech',filled:{pm:null,ux:'Maria C.',dev:null}},
+  {name:'Peer Tutoring Matchmaker',domain:'EdTech',filled:{pm:null,ux:null,dev:null}},
+];
+let selProj=-1, selRole=null, currentStep=1, ckState=[false,false,false];
+
+function goStep(n){
+  if(n>1 && selProj<0){toast('Please select a project first');return}
+  if(n>2 && !selRole){toast('Please choose your role first');return}
+  if(n>3 && !allChecked()){toast('Please tick all three agreements first');return}
+  currentStep=n;
+  // Show/hide step panels
+  [1,2,3,4].forEach(i=>{
+    const el=document.getElementById('ws-step'+i);
+    if(el) el.style.display=(i===n?'block':'none');
+  });
+  // Step bar visual
+  [1,2,3,4].forEach(i=>{
+    const sc=document.getElementById('sc'+i);
+    const sl=document.getElementById('sl'+i);
+    if(!sc||!sl)return;
+    sc.className='step-circle'+(i<n?' done':i===n?' active':'');
+    sc.textContent=(i<n)?'✓':i;
+    sl.className='step-label'+(i<n?' done':i===n?' active':'');
+    if(i<4){const ln=document.getElementById('sline'+i);if(ln)ln.className='step-line'+(i<n?' done':'');}
+  });
+  // Cnav step highlights
+  ['ci-step1','ci-step2','ci-step3','ci-step4'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el)el.classList.toggle('active',(i+1)===n);
+  });
+  // Update breadcrumb
+  const labels=['Browse Projects','Choose Position','Commit and Join','Project Workspace'];
+  document.getElementById('tb-curr').textContent='Project Workspace — '+labels[n-1];
+  // Make sure workspace pane is visible
+  go('workspace');
+  if(n===2) populateRoleCards();
+  if(n===3) populateCommitSummary();
+  if(n===4) populateWS4();
+}
+
+// ── STEP 1 ────────────────────────────────────────────────
+function filterProj(chip,domain){
+  document.querySelectorAll('#filter-chips .chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  document.querySelectorAll('#proj-grid .proj-card').forEach(card=>{
+    const show=(domain==='all'||card.dataset.domain===domain);
+    card.style.display=show?'block':'none';
+  });
+}
+
+function selectProj(card,idx){
+  document.querySelectorAll('.proj-card').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');
+  selProj=idx; selRole=null;
+  const btn=document.getElementById('step1-next');
+  btn.disabled=false; btn.style.opacity='1'; btn.style.cursor='pointer';
+  toast('Selected: '+PROJ_DATA[idx].name);
+  setTimeout(()=>goStep(2),500);
+}
+
+// ── STEP 2 ────────────────────────────────────────────────
+function populateRoleCards(){
+  if(selProj<0)return;
+  const proj=PROJ_DATA[selProj];
+  document.getElementById('s2-proj-title').textContent='Choose Your Role — '+proj.name;
+  document.getElementById('prev-proj').textContent=proj.name;
+  document.getElementById('prev-domain').textContent=proj.domain;
+  document.getElementById('prev-role').textContent='Not selected';
+  const roleMap={pm:'rc-pm',ux:'rc-ux',dev:'rc-dev'};
+  const fillMap={pm:proj.filled.pm,ux:proj.filled.ux,dev:proj.filled.dev};
+  Object.entries(roleMap).forEach(([key,cardId])=>{
+    const card=document.getElementById(cardId);
+    if(!card)return;
+    const takenBadge=card.querySelector('.role-taken-badge');
+    if(fillMap[key]){
+      card.classList.add('role-disabled');
+      if(!takenBadge){const b=document.createElement('div');b.className='role-taken-badge';b.textContent=fillMap[key];card.appendChild(b);}
+      else takenBadge.textContent=fillMap[key];
+    } else {
+      card.classList.remove('role-disabled','role-selected');
+      if(takenBadge)takenBadge.remove();
+      const ck=card.querySelector('.role-selected-check');if(ck)ck.remove();
+    }
+  });
+}
+
+function selectRole(card,roleKey){
+  if(card.classList.contains('role-disabled')){toast('This role is already filled on this project');return}
+  document.querySelectorAll('.role-card').forEach(c=>{
+    c.classList.remove('role-selected');
+    const ck=c.querySelector('.role-selected-check');if(ck)ck.remove();
+  });
+  card.classList.add('role-selected');
+  const ck=document.createElement('div');ck.className='role-selected-check';
+  ck.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+  card.appendChild(ck);
+  selRole=roleKey;
+  const roleNames={pm:'Product Manager',ux:'UX Designer',dev:'AI Developer'};
+  document.getElementById('prev-role').textContent=roleNames[roleKey];
+  const btn=document.getElementById('step2-next');
+  btn.disabled=false;btn.style.opacity='1';btn.style.cursor='pointer';
+  toast('Role selected: '+roleNames[roleKey]);
+}
+
+// ── STEP 3 ────────────────────────────────────────────────
+function populateCommitSummary(){
+  if(selProj<0||!selRole)return;
+  const proj=PROJ_DATA[selProj];
+  const roleNames={pm:'Product Manager',ux:'UX Designer',dev:'AI Developer'};
+  document.getElementById('sum-proj').textContent=proj.name;
+  document.getElementById('sum-role').textContent=roleNames[selRole];
+  // Teammates
+  const tm=document.getElementById('sum-teammates');
+  tm.innerHTML='';
+  const rolePeople={pm:proj.filled.pm,ux:proj.filled.ux,dev:proj.filled.dev};
+  const roleLabels={pm:'Product Manager',ux:'UX Designer',dev:'AI Developer'};
+  Object.entries(rolePeople).forEach(([k,v])=>{
+    if(k===selRole||!v)return;
+    const d=document.createElement('div');
+    d.style.cssText='display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)';
+    d.innerHTML='<div style="width:18px;height:18px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:white;font-size:8px;font-weight:700">'+v.charAt(0)+'</div>'+v+' <span style="color:var(--text3);font-size:11px">— '+roleLabels[k]+'</span>';
+    tm.appendChild(d);
+  });
+  buildAvailGrid();
+  checkConfirmBtn();
+}
+
+function buildAvailGrid(){
+  const grid=document.getElementById('avail-grid');if(!grid)return;
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const slots=['AM','PM','Eve'];
+  const defaults=[[1,1,0],[1,1,0],[0,1,1],[1,1,0],[1,0,0],[0,0,0],[0,0,0]];
+  grid.innerHTML=days.map((d,di)=>
+    `<div class="avail-day">
+      <div class="avail-day-label">${d}</div>
+      ${slots.map((s,si)=>`<div class="avail-slot${defaults[di][si]?' on':''}" onclick="toggleSlot(this)">${s}</div>`).join('')}
+    </div>`
+  ).join('');
+}
+function toggleSlot(el){el.classList.toggle('on')}
+
+function toggleCk(idx){
+  ckState[idx]=!ckState[idx];
+  const box=document.getElementById('ck'+idx);
+  box.classList.toggle('checked',ckState[idx]);
+  checkConfirmBtn();
+}
+function allChecked(){return ckState.every(Boolean)}
+function checkConfirmBtn(){
+  const btn=document.getElementById('confirm-btn');if(!btn)return;
+  const ok=allChecked();
+  btn.style.opacity=ok?'1':'0.4';
+  btn.style.cursor=ok?'pointer':'not-allowed';
+}
+
+function confirmJoin(){
+  if(!allChecked()){toast('Please tick all three agreements to continue');return}
+  toast('Joining project... Role locked!');
+  setTimeout(()=>goStep(4),800);
+}
+
+// ── STEP 4 ────────────────────────────────────────────────
+function populateWS4(){
+  if(selProj<0||!selRole)return;
+  const proj=PROJ_DATA[selProj];
+  const roleNames={pm:'Product Manager',ux:'UX Designer',dev:'AI Developer'};
+  document.getElementById('ws4-role-title').textContent=roleNames[selRole]||'Product Manager';
+  document.getElementById('ws4-proj-badge').textContent=proj.name;
+}
+
+// ── SKILLS CHIP EDITOR ────────────────────────────────────
+function removeSkill(tag){tag.remove()}
+function addSkill(e){
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  const inp=document.getElementById('skill-input');
+  const val=inp.value.trim();if(!val)return;
+  const tag=document.createElement('div');
+  tag.className='skill-tag';
+  tag.innerHTML=val+'<span class="rm" onclick="this.parentElement.remove()">×</span>';
+  inp.parentElement.insertBefore(tag,inp);
+  inp.value='';
+}
+
+// ── MODAL / TOAST ─────────────────────────────────────────
+function openModal(){document.getElementById('modal-main').classList.add('open')}
+function closeModal(){document.getElementById('modal-main').classList.remove('open')}
+document.querySelector('.overlay').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+let tt;
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+go('research');
+// Set workspace to step 1 by default when first opened
+document.getElementById('gi-workspace').onclick=function(){go('workspace');goStep(1)};
+</script>
+</body>
+</html>
